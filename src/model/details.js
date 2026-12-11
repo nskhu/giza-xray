@@ -56,28 +56,38 @@ export function cartouchePlacements(S, L) {
   return placements;
 }
 
-/** A door slab: front and back outlines joined at the corners. */
-function slab({ shafts }, run, t0, thickness, half) {
-  const front = square(half).map(([s, u]) => run.at(t0, s, u));
-  const back = square(half).map(([s, u]) => run.at(t0 + thickness, s, u));
+/** A door slab: front and back outlines joined at the corners, raised off the shaft floor by a small gap. */
+function slab({ shafts }, run, t0, thickness, half, floorGap = 0) {
+  const outline = (t) => square(half).map(([s, u]) => run.at(t, s, u > 0 ? u : u + floorGap));
+  const front = outline(t0);
+  const back = outline(t0 + thickness);
   shafts.poly(front, true, { k: 3.2 });
   shafts.poly(back, true, { k: 1.6 });
   front.forEach((p, i) => shafts.seg(p, back[i], { k: 1.6 }));
 }
 
-/** Two copper fittings standing proud of the door face, each a small plate on two stems. */
-function fittings({ details }, run, t0, { width, height, spacing, reach }) {
+/**
+ * The two copper rods of Gantenbrink's door: each is pushed through the slab, stands out from the face and is
+ * bent down about 90 degrees. A white seal mark rings each hole. The left rod is broken halfway, with its
+ * stub lying on the floor in front of the door; the back ends are curled into small loops.
+ */
+function fittings({ details }, run, t0, thickness, F, loopRadius, floorU) {
   for (const side of [-1, 1]) {
-    const cs = (side * spacing) / 2;
-    const plate = [
-      [cs - width / 2, -height / 2],
-      [cs + width / 2, -height / 2],
-      [cs + width / 2, height / 2],
-      [cs - width / 2, height / 2],
-    ].map(([s, u]) => run.at(t0 - reach, s, u));
-    details.poly(plate, true, { fine: true, k: 2.4 });
-    for (const s of [cs - width / 2, cs + width / 2]) {
-      details.seg(run.at(t0 - reach, s, 0), run.at(t0, s, 0), { fine: true, k: 2 });
+    const s = (side * F.spacing) / 2;
+    const broken = side === -1;
+    const drop = broken ? F.drop / 2 : F.drop;
+    const elbow = run.at(t0 - F.reach, s, F.height);
+    details.seg(run.at(t0, s, F.height), elbow, { fine: true, k: 2.4 });
+    details.seg(elbow, run.at(t0 - F.reach, s, F.height - drop), { fine: true, k: 2.4 });
+    const seal = ellipse(F.sealRadius, F.sealRadius, 14).map(([ds, du]) => run.at(t0 - 0.001, s + ds, F.height + du));
+    details.poly(seal, true, { fine: true, k: 1.4 });
+    const loop = ellipse(loopRadius, loopRadius, 10).map(([ds, du]) =>
+      run.at(t0 + thickness + loopRadius, s + ds, F.height + du),
+    );
+    details.poly(loop, true, { fine: true, k: 1.8 });
+    if (broken) {
+      const at = t0 - 0.25;
+      details.seg(run.at(at, s - F.drop / 4, floorU), run.at(at, s + F.drop / 4, floorU), { fine: true, k: 2.4 });
     }
   }
 }
@@ -167,16 +177,15 @@ export function buildDetails(layers, S, L) {
   // The shaft walls continue past the door, around the gap and the second stone.
   const section = centred(S.shafts.queens.section, S.shafts.queens.section);
   tube(layers.shafts, south.at(south.length), south.at(south.length + spec.secondStone), section, { ring: 2.5 });
-  slab(layers, south, south.length, D.door.thickness, D.door.slab / 2);
-  fittings(layers, south, south.length, D.door.fitting);
+  slab(layers, south, south.length, D.door.thickness, D.door.slab / 2, D.door.floorGap);
+  fittings(layers, south, south.length, D.door.thickness, D.door.fitting, D.door.loopRadius, floorU);
   drillHole(layers, south, south.length, D.door.thickness, D.door);
   secondStone(layers, south, south.length + spec.secondStone, D.door);
   redMarks(layers, south, south.length + spec.back, D.marks, floorU);
 
-  // North door: a similar slab with thinner fittings; nothing is known behind it.
+  // North door: reported only (no robot has seen it), so just a plain slab with no fittings.
   const north = runFrame(...routes.queensNorth.slice(3));
-  slab(layers, north, north.length, D.door.thickness, D.door.slab / 2);
-  fittings(layers, north, north.length, D.door.northFitting);
+  slab(layers, north, north.length, D.door.thickness, D.door.slab / 2, D.door.floorGap);
 
   for (const placement of cartouchePlacements(S, L)) cartouche(layers, placement);
 }

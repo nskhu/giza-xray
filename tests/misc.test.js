@@ -106,10 +106,10 @@ describe('small details', () => {
   });
 
   it('fits the door fittings on the door face', () => {
-    for (const f of [door.fitting, door.northFitting]) {
-      expect((f.spacing + f.width) / 2).toBeLessThan(door.slab / 2);
-      expect(f.height / 2).toBeLessThan(door.slab / 2);
-    }
+    const f = door.fitting;
+    expect(f.spacing / 2 + f.sealRadius).toBeLessThan(door.slab / 2);
+    expect(f.height + f.sealRadius).toBeLessThan(door.slab / 2);
+    expect(f.height - f.drop).toBeGreaterThan(-door.slab / 2); // the bent rod stays above the floor
   });
 
   it('puts every cartouche on a chamber wall, inside the chamber', () => {

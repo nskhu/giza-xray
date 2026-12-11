@@ -170,13 +170,16 @@ export const SURVEY = frozen({
   // Very small features. Their existence is reported; most exact sizes and positions are not, so those are [E].
   details: frozen({
     door: frozen({
-      slab: 0.21, // [E] R: reported as about 21 cm square, in a 20 cm shaft
-      thickness: 0.06, // [E] R: about 6 cm, said to be confirmed by Djedi; older sources say up to 8 cm
-      gapBehind: 0.2, // [E] R: the second stone lies 19 to 21 cm behind the first
-      drillRadius: 0.0095, // [M] R: the 2002 hole is about 3/4 in across
+      slab: 0.205, // [M] G: the slab is only about 5 mm wider than the 20 cm shaft
+      thickness: 0.07, // [E] R: reported from 6 cm to 8.3 cm (Djedi, Pyramid Rover, Gantenbrink); the middle is used
+      floorGap: 0.006, // [E] G: a 5 to 7 mm gap under the slab, estimated against the robot's laser beam
+      gapBehind: 0.21, // [M] R: Hawass, the second stone lies 21 cm behind the first
+      drillRadius: 0.0095, // [E] R: the 2002 hole is taken as the 19 mm camera width; the position on the door is not published
       drillOffset: [-0.04, 0.045], // [E] where the hole is on the door is not published
-      fitting: frozen({ width: 0.05, height: 0.035, spacing: 0.09, reach: 0.02 }), // [E] two copper fittings, sizes not published
-      northFitting: frozen({ width: 0.04, height: 0.03, spacing: 0.09, reach: 0.015 }), // [E] the north door's are thinner
+      // [G] two copper rods pushed through drilled holes and bent down about 90 degrees; the left one is broken
+      // about halfway and its stub lies at the end of the block in front. Sizes and heights are not published.
+      fitting: frozen({ rodRadius: 0.004, spacing: 0.09, height: 0.02, reach: 0.03, drop: 0.03, sealRadius: 0.014 }), // [E]
+      loopRadius: 0.006, // [R] Djedi saw the rods' back ends curled into small loops
       crackAmplitude: 0.012, // [E] R: the second stone is cracked
     }),
     // [R] Djedi found a thick red line and three red figures at about 45 degrees to it, in the gap.

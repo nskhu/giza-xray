@@ -19,14 +19,14 @@ These are real features, but the sources give little or no size and position, so
 is an estimate (`[E]` in `survey.js`). Zoom in with the places "Gantenbrink's Door", "Behind the Door
 (Djedi)" and "Khufu Cartouches".
 
-| Detail                    | What is known                                                                                     | What is estimated                                              |
-| ------------------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| Gantenbrink's Door        | Limestone slab at the end of the south shaft with two copper fittings (Gantenbrink 1993)          | Slab 21 cm, thickness 8.3 cm (sources say 6 to 9 cm), fittings |
-| Drill hole                | The 2002 Pyramid Rover drilled the door, hole about 3/4 inch across                               | Its position on the door                                       |
-| Second stone              | Found 19 to 21 cm behind the first, cracked (Hawass 2002, Djedi 2011)                             | The shape of the crack                                         |
-| Red marks behind the door | Djedi saw a thick red line and three red figures at about 45 degrees to it, read as masons' marks | Exact position and size of each mark                           |
-| North door                | A similar door with thinner copper fittings, reached by the 2002 robot                            | Its fittings' size, and what lies behind it                    |
-| Khufu cartouches          | Red paint in the upper relieving chambers, Khufu's name more than a dozen times (Vyse, 1837)      | Count per chamber, and where each one is                       |
+| Detail                    | What is known                                                                                                                                                                             | What is estimated                                                        |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Gantenbrink's Door        | Polished limestone slab, about 5 mm wider than the 20 cm shaft, with a 5 to 7 mm gap under it; two copper rods bent down about 90 degrees, the left one broken halfway (Gantenbrink 1993) | Rod size and height, slab thickness (sources say 6 to 8.3 cm; 7 cm used) |
+| Drill hole                | The 2002 Pyramid Rover drilled the door                                                                                                                                                   | Its 19 mm size (the camera width) and its position on the door           |
+| Second stone              | Found 21 cm behind the first, with a crack (Hawass 2002, Djedi 2011)                                                                                                                      | Where and how the crack runs (no source says)                            |
+| Red marks behind the door | Djedi saw a thick red line and three red figures at about 45 degrees to it, read as masons' marks                                                                                         | Exact position and size of each mark                                     |
+| North door                | Reported only: no robot has seen it, so it is drawn as a plain slab with no fittings                                                                                                      | Its position, and everything about it                                    |
+| Khufu cartouches          | Red paint in the upper relieving chambers, Khufu's name more than a dozen times (Vyse, 1837)                                                                                              | Count per chamber, and where each one is                                 |
 
 Left out because no size or position was found: the Dixon relics from 1872 (a dolerite ball, a copper
 hook and a piece of cedar), and the narrowed block and niches in the King's south shaft (Upuaut, 1992).
