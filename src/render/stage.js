@@ -1,0 +1,112 @@
+import { Color, HalfFloatType, PerspectiveCamera, Scene, Vector2, WebGLRenderTarget, WebGLRenderer } from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { BLOOM, CAMERA } from '../config.js';
+
+/**
+ * Owns the renderer, camera, controls and post-processing chain.
+ * Everything else talks to the GPU only through this object.
+ */
+export function createStage(container) {
+  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+  const renderer = new WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(pixelRatio);
+  container.append(renderer.domElement);
+
+  const scene = new Scene();
+  scene.background = new Color(0x03050a);
+
+  const camera = new PerspectiveCamera(CAMERA.fov, 1, CAMERA.near, CAMERA.far);
+
+  // Multisampled float target: smooth fat-line edges and HDR headroom for bloom.
+  const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: 4 });
+  const composer = new EffectComposer(renderer, target);
+  composer.setPixelRatio(pixelRatio);
+  composer.addPass(new RenderPass(scene, camera));
+  const bloom = new UnrealBloomPass(new Vector2(1, 1), BLOOM.strength, BLOOM.radius, BLOOM.threshold);
+  composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  Object.assign(controls, {
+    enableDamping: true,
+    dampingFactor: 0.07,
+    zoomToCursor: true,
+    minDistance: CAMERA.minDistance,
+    maxDistance: CAMERA.maxDistance,
+    autoRotateSpeed: CAMERA.autoRotateSpeed,
+  });
+
+  /** Fat-line materials need the viewport size to keep widths in pixels. */
+  const lineMaterials = new Set();
+  const size = { width: 1, height: 1 };
+
+  function resize() {
+    const { clientWidth: w, clientHeight: h } = container;
+    size.width = Math.max(1, w);
+    size.height = Math.max(1, h);
+    camera.aspect = size.width / size.height;
+    camera.updateProjectionMatrix();
+    renderer.setSize(size.width, size.height);
+    composer.setSize(size.width, size.height);
+    for (const m of lineMaterials) m.resolution.set(size.width, size.height);
+  }
+  const observer = new ResizeObserver(resize);
+  observer.observe(container);
+  resize();
+
+  let frameId = 0;
+  let last = performance.now();
+
+  /**
+   * @param {(now: number, dt: number) => void} update called once per frame before the camera moves
+   * @param {(now: number) => void} [beforeRender] called after the camera has moved, with fresh matrices
+   */
+  function start(update, beforeRender) {
+    const tick = (now) => {
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      update(now, dt);
+      controls.update(dt);
+      camera.updateMatrixWorld();
+      beforeRender?.(now);
+      composer.render(dt);
+      frameId = requestAnimationFrame(tick);
+    };
+    frameId = requestAnimationFrame(tick);
+  }
+
+  function registerLineMaterials(materials) {
+    for (const m of materials) {
+      lineMaterials.add(m);
+      m.resolution.set(size.width, size.height);
+    }
+  }
+
+  function dispose() {
+    cancelAnimationFrame(frameId);
+    observer.disconnect();
+    controls.dispose();
+    composer.dispose();
+    target.dispose();
+    renderer.dispose();
+    renderer.domElement.remove();
+  }
+
+  return {
+    scene,
+    camera,
+    controls,
+    bloom,
+    size,
+    start,
+    registerLineMaterials,
+    dispose,
+    get distance() {
+      return camera.position.distanceTo(controls.target);
+    },
+  };
+}

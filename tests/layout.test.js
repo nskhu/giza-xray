@@ -1,0 +1,158 @@
+import { describe, expect, it } from 'vitest';
+import { Vector3 } from 'three';
+import { SURVEY } from '../src/data/survey.js';
+import { shaftToShell } from '../src/geometry/builders.js';
+import { courseHeights } from '../src/model/courses.js';
+import { computeLayout } from '../src/model/layout.js';
+import { wellRoute } from '../src/model/extras.js';
+import { shaftRoutes } from '../src/model/shafts.js';
+
+const L = computeLayout(SURVEY);
+const insideShell = (p, slack = 0.01) => {
+  const half = SURVEY.pyramid.halfBase * (1 - p.y / SURVEY.pyramid.height);
+  return Math.abs(p.x) <= half + slack && Math.abs(p.z) <= half + slack;
+};
+
+describe('derived layout agrees with independent measurements', () => {
+  it('puts the entrance on the north face', () => {
+    expect(L.entrance.z).toBeLessThan(0);
+    expect(L.entrance.z).toBeCloseTo(L.faceZ(L.entrance.y), 9);
+  });
+
+  it('reaches the subterranean chamber at the published depth (about 27 m)', () => {
+    expect(L.sub.min.y).toBeGreaterThan(-30);
+    expect(L.sub.min.y).toBeLessThan(-25);
+  });
+
+  it("reproduces Petrie's Queen's Chamber floor level within 0.3 m", () => {
+    expect(Math.abs(L.queens.floor - SURVEY.queens.floorLevel)).toBeLessThan(0.3);
+  });
+
+  it("places the King's Chamber walls at Petrie's distances from the centre", () => {
+    expect(L.kings.min.z).toBeCloseTo(8.4, 1);
+    expect(L.kings.max.z - L.kings.min.z).toBeCloseTo(SURVEY.kings.width, 1);
+    expect(L.kings.max.x).toBeCloseTo(7.75, 2);
+    expect(L.kings.min.x).toBeCloseTo(-2.74, 1);
+  });
+
+  it('keeps the Grand Gallery on the ascending passage line (Petrie: both about 7.2 to 7.3 m east)', () => {
+    expect(L.galleryFoot.x - L.entrance.x).toBeGreaterThan(-0.5);
+    expect(L.galleryFoot.x - L.entrance.x).toBeLessThan(0.5);
+    expect(Math.abs(L.stepFront.z)).toBeLessThan(0.3); // Petrie: the Great Step face is at the mid-plane
+  });
+
+  it("reaches the King's Chamber with a plausible Great Step", () => {
+    expect(L.greatStepHeight).toBeGreaterThan(0.6);
+    expect(L.greatStepHeight).toBeLessThan(1.0);
+  });
+
+  it('keeps the ascending passage and gallery slopes consistent', () => {
+    const rise = L.galleryTop.y - L.galleryFoot.y;
+    const run = L.galleryTop.z - L.galleryFoot.z;
+    expect(Math.atan2(rise, run) * (180 / Math.PI)).toBeCloseTo(SURVEY.gallery.angle, 1);
+  });
+
+  it('keeps every chamber inside the pyramid', () => {
+    const boxes = [L.sub, L.queens, L.kings];
+    for (const { min, max } of boxes) {
+      for (const x of [min.x, max.x]) {
+        for (const z of [min.z, max.z]) {
+          expect(Math.abs(x)).toBeLessThan(SURVEY.pyramid.halfBase);
+          expect(Math.abs(z)).toBeLessThan(SURVEY.pyramid.halfBase);
+        }
+      }
+    }
+    expect(insideShell(L.kings.max)).toBe(true);
+  });
+
+  it("keeps every corner of the Queen's and King's chambers inside the shell at its own height", () => {
+    for (const { min, max } of [L.queens, L.kings]) {
+      for (const x of [min.x, max.x]) {
+        for (const y of [min.y, max.y]) {
+          for (const z of [min.z, max.z]) expect(insideShell(new Vector3(x, y, z))).toBe(true);
+        }
+      }
+    }
+  });
+
+  it('starts the blind passage on the south wall of the subterranean chamber', () => {
+    expect(L.blindStart.x).toBeGreaterThan(L.sub.min.x);
+    expect(L.blindStart.x).toBeLessThan(L.sub.max.x);
+    expect(L.blindStart.z).toBeCloseTo(L.sub.max.z, 6);
+  });
+
+  it('stacks the relieving chambers above the roof beams without overlap', () => {
+    expect(L.relieving).toHaveLength(SURVEY.relieving.heights.length);
+    expect(L.relieving[0].floor).toBeGreaterThan(L.kings.max.y);
+    for (let i = 1; i < L.relieving.length; i++) {
+      expect(L.relieving[i].floor).toBeGreaterThan(L.relieving[i - 1].ceiling);
+    }
+    expect(L.relieving.at(-1).ceiling).toBeLessThan(SURVEY.pyramid.height);
+  });
+});
+
+describe('air shafts', () => {
+  const routes = shaftRoutes(SURVEY, L);
+
+  it("exit the faces for the King's Chamber and stay inside for the Queen's", () => {
+    for (const route of [routes.kingsNorth, routes.kingsSouth]) {
+      const end = route.at(-1);
+      expect(end.y).toBeGreaterThan(60);
+      expect(end.y).toBeLessThan(100);
+      const half = SURVEY.pyramid.halfBase * (1 - end.y / SURVEY.pyramid.height);
+      expect(Math.max(Math.abs(end.x), Math.abs(end.z))).toBeGreaterThanOrEqual(half - 0.5);
+    }
+    for (const route of [routes.queensNorth, routes.queensSouth]) {
+      for (const p of route) expect(insideShell(p)).toBe(true);
+    }
+  });
+
+  it("ends the Queen's south shaft near Gantenbrink's door (about 60 m)", () => {
+    const [, from, to] = routes.queensSouth;
+    expect(from.distanceTo(to)).toBeCloseTo(SURVEY.shafts.queens.southLength, 5);
+  });
+
+  it('shaftToShell stops where the ray leaves the pyramid', () => {
+    const start = L.kings.min.clone().setY(50).setX(0).setZ(0);
+    const end = shaftToShell(start, new Vector3(0, 0, -1), SURVEY.pyramid);
+    expect(insideShell(end, 0.3)).toBe(true);
+    expect(Math.abs(end.z)).toBeCloseTo(SURVEY.pyramid.halfBase * (1 - 50 / SURVEY.pyramid.height), 0);
+  });
+});
+
+describe('well shaft and detections', () => {
+  const w = wellRoute(SURVEY, L);
+
+  it('starts at the foot of the gallery and joins the descending passage', () => {
+    expect(w.mouth.y).toBeCloseTo(L.galleryFoot.y, 6);
+    const along = w.join.clone().sub(L.entrance);
+    expect(along.length()).toBeCloseTo(SURVEY.well.meetsDescendingAt, 6);
+    expect(w.grotto.y).toBeCloseTo(SURVEY.well.grottoHeight, 6);
+  });
+
+  it('keeps the North Face Corridor inside the published 17 to 23 m band, just behind the face', () => {
+    const c = SURVEY.scanPyramids.northFaceCorridor;
+    expect(c.height).toBeGreaterThanOrEqual(17);
+    expect(c.height).toBeLessThanOrEqual(23);
+    expect(c.behindFace).toBeGreaterThanOrEqual(0.7);
+    expect(c.behindFace).toBeLessThanOrEqual(2);
+  });
+});
+
+describe('masonry courses', () => {
+  const heights = courseHeights({ ...SURVEY.pyramid, courses: SURVEY.pyramid.courses });
+
+  it('has the expected number of strictly rising courses ending at the apex height', () => {
+    expect(heights).toHaveLength(SURVEY.pyramid.courses);
+    heights.forEach((y, i) => i && expect(y).toBeGreaterThan(heights[i - 1]));
+    expect(heights.at(-1)).toBeCloseTo(SURVEY.pyramid.height, 6);
+  });
+
+  it('is deterministic and starts with the tallest course', () => {
+    expect(courseHeights(SURVEY.pyramid)).toEqual(heights);
+    const thickness = heights.map((y, i) => y - (heights[i - 1] ?? 0));
+    expect(thickness[0]).toBe(Math.max(...thickness));
+    expect(thickness[0]).toBeGreaterThan(1.3);
+    expect(thickness.at(-1)).toBeLessThan(0.7);
+  });
+});

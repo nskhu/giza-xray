@@ -1,0 +1,114 @@
+import { Vector3 } from 'three';
+import { frame } from './frames.js';
+import { createRng } from './rng.js';
+
+const V = (x, y, z) => new Vector3(x, y, z);
+
+/**
+ * Coordinates along a straight run: `at(t, side, up)` returns the point `t`
+ * metres from `from`, offset sideways and perpendicular to the run.
+ */
+export function runFrame(from, to) {
+  const dir = to.clone().sub(from);
+  const length = dir.length();
+  dir.normalize();
+  const { s, u } = frame(dir);
+  const at = (t, a = 0, b = 0) => from.clone().addScaledVector(dir, t).addScaledVector(s, a).addScaledVector(u, b);
+  return { length, dir, at };
+}
+
+/**
+ * Extrude a cross-section along a straight run: long edges plus joint rings.
+ *
+ * @param {import('./Layer.js').Layer} layer
+ * @param {Vector3} from
+ * @param {Vector3} to
+ * @param {number[][]} profile closed polygon in the run's (side, up) frame
+ * @param {{ ring?: number, k?: number }} [o] ring spacing in metres, brightness
+ */
+export function tube(layer, from, to, profile, { ring = 1.05, k = 1 } = {}) {
+  const run = runFrame(from, to);
+  if (run.length < 1e-6) return;
+
+  // Complex profiles (the gallery vault) keep only their main edges in the overview.
+  const n = profile.length;
+  const major = (i) => n <= 8 || i === 0 || i === n - 1 || i === n / 2 - 1 || i === n / 2;
+  profile.forEach(([a, b], i) =>
+    layer.seg(run.at(0, a, b), run.at(run.length, a, b), major(i) ? { k } : { fine: true, k: k * 0.7 }),
+  );
+
+  const rings = Math.max(1, Math.round(run.length / ring));
+  for (let i = 0; i <= rings; i++) {
+    const end = i === 0 || i === rings;
+    const t = (i * run.length) / rings;
+    layer.poly(
+      profile.map(([a, b]) => run.at(t, a, b)),
+      true,
+      { fine: !end, k: end ? k : k * 0.55 },
+    );
+  }
+}
+
+/** Run a tube through successive waypoints. */
+export function tubePath(layer, points, profile, opts) {
+  for (let i = 0; i < points.length - 1; i++) tube(layer, points[i], points[i + 1], profile, opts);
+}
+
+/** Axis-aligned box outline. */
+export function box(layer, min, max, opts) {
+  const base = [V(min.x, min.y, min.z), V(max.x, min.y, min.z), V(max.x, min.y, max.z), V(min.x, min.y, max.z)];
+  const top = base.map((p) => V(p.x, max.y, p.z));
+  layer.poly(base, true, opts);
+  layer.poly(top, true, opts);
+  base.forEach((p, i) => layer.seg(p, top[i], opts));
+}
+
+/**
+ * Masonry joints on the four walls of a room: horizontal course lines plus
+ * staggered vertical joints.
+ */
+export function wallCourses(layer, min, max, { courseHeight, blockLength, seed, k = 0.45 }) {
+  const rng = createRng(seed);
+  const corners = [
+    [min.x, min.z],
+    [max.x, min.z],
+    [max.x, max.z],
+    [min.x, max.z],
+  ];
+  const count = Math.max(1, Math.round((max.y - min.y) / courseHeight));
+  const h = (max.y - min.y) / count;
+
+  for (let c = 1; c < count; c++) {
+    layer.poly(
+      corners.map(([x, z]) => V(x, min.y + c * h, z)),
+      true,
+      { fine: true, k },
+    );
+  }
+  for (let w = 0; w < 4; w++) {
+    const [x0, z0] = corners[w];
+    const [x1, z1] = corners[(w + 1) % 4];
+    const length = Math.hypot(x1 - x0, z1 - z0);
+    for (let c = 0; c < count; c++) {
+      let s = rng() * blockLength;
+      while (s < length) {
+        const f = s / length;
+        const x = x0 + (x1 - x0) * f;
+        const z = z0 + (z1 - z0) * f;
+        layer.seg(V(x, min.y + c * h, z), V(x, min.y + (c + 1) * h, z), { fine: true, k: k * 0.8 });
+        s += blockLength * (0.6 + 0.8 * rng());
+      }
+    }
+  }
+}
+
+/** Walk from `start` along `dir` until the ray leaves the pyramid shell. */
+export function shaftToShell(start, dir, { halfBase, height }) {
+  const p = start.clone();
+  for (let i = 0; i < 8000; i++) {
+    p.addScaledVector(dir, 0.25);
+    const half = halfBase * (1 - p.y / height);
+    if (Math.abs(p.x) >= half || Math.abs(p.z) >= half) return p;
+  }
+  return p;
+}

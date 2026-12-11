@@ -1,0 +1,174 @@
+/**
+ * Measured and published dimensions of the Great Pyramid, in metres and degrees.
+ *
+ * Every figure carries a confidence tag in the comment beside it:
+ *   [M] published measurement      [D] derived from other published figures
+ *   [E] estimate where sources disagree or only a range is published
+ * Source keys: W = Wikipedia "Great Pyramid of Giza"; P = Petrie, "Pyramids and
+ * Temples of Gizeh" (1883) as quoted by J. Alison (home.hiwaay.net/~jalison);
+ * G = Gantenbrink / Djedi shaft reports; S = ScanPyramids (muon imaging, 2016-2023).
+ *
+ * Frame: x east, y up, z south. Origin at the centre of the base, base at y = 0.
+ */
+
+const frozen = (o) => Object.freeze(o);
+
+export const SURVEY = frozen({
+  pyramid: frozen({
+    halfBase: 115.17, // [M] W: 230.34 m original side
+    height: 146.6, // [M] W: original height (138.5 m today)
+    heightToday: 138.5, // [M] W
+    courses: 210, // [E] 203 survive today (W); about 210 originally
+    firstCourse: 1.49, // [M] P: tallest course (generated courses are rescaled, so the drawn value is about 2% less)
+    topCourse: 0.55, // [M] Petrie: 54-57 cm near the summit
+  }),
+
+  entrance: frozen({
+    height: 17.0, // [M] P: about 16.97 m above base
+    eastOffset: 7.29, // [M] P: measured offset from the north-south axis (W gives 7.9 as the design value)
+  }),
+
+  passage: frozen({ width: 1.05, height: 1.2 }), // [M] W, P: 2 cubits wide
+
+  descending: frozen({
+    angle: 26.446, // [M] W: 26 deg 26' 46"
+    toJunction: 28, // [M] W: distance from entrance to the ascending passage
+    bedrockRun: 72, // [M] W: further length through bedrock
+    horizontalRun: 8.84, // [M] W: final level section
+    horizontalSection: [0.85, 0.93], // [M] W: width, height of the level section
+  }),
+
+  junction: frozen({ plugs: [1.57, 1.67, 1.0] }), // [M] W: three granite plugs
+
+  ascending: frozen({ angle: 26.21, length: 39.29 }), // [M] P Sec. 39: 26 deg 12' 50", sloping length 1546.8 in
+
+  gallery: frozen({
+    length: 46.68, // [M] W
+    floorLength: 46.1, // [M] P: floor length to the Great Step
+    angle: 26.3, // [E] sources give 26.1 to 26.3
+    height: 8.6, // [M] W
+    floorWidth: 2.1, // [M] W, P
+    topWidth: 1.0, // [M] W
+    corbels: 7, // [M] P: seven overlapping courses
+    corbelStart: 2.2, // [E] height where the walls begin to step in
+    rampWidth: 0.524, // [M] W: ramps flanking the 1.05 m central floor
+    rampHeight: 0.6, // [E]
+    slotsPerSide: 27, // [M] W
+    slotSize: 0.5, // [E]
+    greatStepDepth: 1.56, // [M] P
+  }),
+
+  // [M] P Sec. 40: the floor drops 23.5 in at 1307 in from the gallery doorway; W gives heights 1.17 and 1.68 m
+  horizontalPassage: frozen({
+    heightLow: 1.17,
+    heightHigh: 1.77,
+    /* [D] heightLow + stepDrop */ stepAt: 33.2,
+    stepDrop: 0.6,
+  }),
+
+  queens: frozen({
+    eastWest: 5.75, // [M] W: 5.8
+    northSouth: 5.23, // [M] W: 5.2
+    wallHeight: 4.69, // [M] P Sec. 42: 184.5 in on the north and south walls
+    apexHeight: 6.23, // [M] P: 245.1 in to the ridge
+    floorLevel: 21.21, // [M] P: 834.9 in beyond the step; the model derives it from the passage and tests against this
+    nicheHeight: 4.67, // [M] P Sec. 43: roof at 184 in
+    nicheWidth: 1.57, // [M] P: 62 in at the base
+    nicheTopWidth: 0.51, // [M] P: narrows to 20 in at 156 in up
+    nicheNarrowAt: 3.96, // [M] P
+    nicheDepth: 1.04, // [M] P: 41 in
+  }),
+
+  antechamber: frozen({
+    northEndZ: 2.89, // [M] P Sec. 47: 113.7 in south of centre
+    length: 2.95, // [M] P
+    height: 3.79, // [M] P
+    upperWidth: 1.64, // [M] P
+    lowerWidth: 1.05, // [M] P
+    portcullisThickness: 0.524, // [M] W
+    grooves: 3, // [E] three portcullis grooves are commonly described
+  }),
+
+  kings: frozen({
+    length: 10.47, // [M] P: 20 cubits
+    width: 5.24, // [M] P: 10 cubits
+    height: 5.86, // [M] P
+    floorLevel: 43.0, // [M] P: 1692.8 in
+    // [M] P Sec. 55 (inches from the pyramid centre): north wall 330.6 S, east wall 305.1 E
+    northWallZ: 8.4,
+    eastWallX: 7.75,
+    shaftsFromEastWall: 2.5, // [M] W
+    shaftHeight: 0.91, // [M] W: above the floor
+    wallCourses: 5, // [M] P
+    roofBeams: 9, // [E]
+    coffer: frozen({ outer: [2.28, 0.98, 1.05], wall: 0.15 }), // [M] P: length N-S, width, height
+    cofferWestOffset: 1.2, // [E] distance of the coffer's west side from the west wall
+  }),
+
+  relieving: frozen({
+    // [M] Vyse and Perring 1837: heights are irregular (rough granite tops); these are mid-range values. Campbell's is [E].
+    heights: [0.94, 0.9, 1.0, 0.9, 1.0],
+    eastWest: 11.7, // [M] Vyse: about 38 ft 4 in, slightly wider than the King's Chamber
+    slab: 1.5, // [E] granite beam thickness between chambers
+    gableRise: 2.3, // [E] Campbell's Chamber gabled roof
+  }),
+
+  subterranean: frozen({
+    eastWest: 14.1, // [M] W
+    northSouth: 8.4, // [M] W
+    height: 4.0, // [M] W
+    eastOverhang: 0.6, // [E] chamber extends this far east of the passage axis
+    pitSide: 2.0, // [M] W: the pit at the south-east
+    pitDepth: 3.4, // [E]
+    blindPassage: 16.4, // [M] W: 11 m then 5.4 m
+    blindOffsetX: -4, // [E] where it leaves the south wall, relative to the passage axis
+    blindSection: 0.75, // [M] W
+  }),
+
+  shafts: frozen({
+    queens: frozen({
+      section: 0.2, // [M]
+      horizontalSouth: 1.96, // [M] G
+      horizontalNorth: 1.93, // [M] G (Petrie: 80 in and 76 in)
+      startHeight: 0.65, // [E]
+      southAngle: 39.6, // [M] G: mean
+      southLength: 59.4, // [M] G: first stone; Hawass 2003 gives 63.4 m, Wikipedia up to 65 m
+      northAngle: 39.1, // [M] G: mean; ranges from 33.3 to 40.1 deg
+      northBendAt: 18, // [M] G: bends west after about 18 m
+      northBendShift: 1.2, // [E]
+      northLength: 63, // [M] 2003 robot reached about 63 m
+    }),
+    kings: frozen({
+      section: [0.2, 0.14], // [M] W
+      horizontalNorth: 2.63, // [M] Upuaut: first horizontal block
+      horizontalSouth: 1.9, // [E]
+      southAngle: 45, // [M] G
+      northLowerAngle: 39.1, // [M] G: lower section
+      northLowerLength: 16, // [E]
+      northShift: 1.2, // [E] westward shift around the Grand Gallery
+      northUpperAngle: 32.6, // [M] G: upper section to the exit
+    }),
+  }),
+
+  well: frozen({
+    section: 1.0, // [E]
+    verticalDrop: 8, // [M] W
+    grottoHeight: 5.7, // [M] W: bedrock level reached by the grotto
+    meetsDescendingAt: 60, // [E] distance along the descending passage
+  }),
+
+  robbersTunnel: frozen({
+    height: 7, // [M] W: entrance above base
+    eastOffset: 2.5, // [E]
+    straightRun: 27, // [M] W
+    section: 1.2, // [E]
+  }),
+
+  // Detected by muon imaging; positions are approximate by nature.
+  scanPyramids: frozen({
+    bigVoid: frozen({ length: 30, width: 2.5, height: 2.5, above: 8 }), // [S][E] at least 30 m, above the Grand Gallery
+    // [S] behind the chevrons: 17 to 23 m above ground and 0.7 to 2 m behind the north face (2017 refinement; 2025
+    // resistivity study gives roughly 2.5 m square, muon imaging about 2 m); 9 m long (2023)
+    northFaceCorridor: frozen({ length: 9, section: 2.0, height: 20.5, behindFace: 1.4 }),
+  }),
+});

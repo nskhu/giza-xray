@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Interactive X-ray cutaway of the interior of the Great Pyramid of Giza." />
+    <meta name="theme-color" content="#04060b" />
+    <title>Great Pyramid X-Ray</title>
+  </head>
+  <body>
+    <div
+      id="stage"
+      role="img"
+      aria-label="Interactive 3D X-ray model of the Great Pyramid. Use the controls panel to explore."
+    ></div>
+    <div class="haze"></div>
+    <div id="labels"></div>
+    <aside id="panel" class="panel" aria-label="Controls"></aside>
+    <div class="hud">
+      <span class="hint">Drag to orbit, right-drag to pan, scroll to zoom to cursor</span><br />
+      View distance <b id="distance" aria-live="off">-</b> m
+    </div>
+    <p class="note">Schematic model built from published survey figures. Dimensions are approximate.</p>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

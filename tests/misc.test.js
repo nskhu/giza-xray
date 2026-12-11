@@ -1,0 +1,92 @@
+import { describe, expect, it } from 'vitest';
+import { BLOOM, LAYERS, LOD, STORAGE_KEY } from '../src/config.js';
+import { corbelProfile, frame } from '../src/geometry/frames.js';
+import { createRng } from '../src/geometry/rng.js';
+import { lodAt, smoothstep } from '../src/render/lod.js';
+import { loadSettings, saveSettings } from '../src/settings.js';
+import { Vector3 } from 'three';
+
+const memoryStorage = (initial) => {
+  const data = new Map(initial ? [[STORAGE_KEY, initial]] : []);
+  return { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) };
+};
+
+describe('settings', () => {
+  it('returns defaults for empty or corrupt storage', () => {
+    for (const raw of [undefined, '{not json', 'null', '42']) {
+      const s = loadSettings(memoryStorage(raw));
+      expect(s.glow).toBe(BLOOM.strength);
+      expect(Object.keys(s.layers)).toEqual(LAYERS.map((l) => l.id));
+      expect(s.labels).toBe(true);
+    }
+  });
+
+  it('round-trips and ignores unknown or invalid fields', () => {
+    const storage = memoryStorage();
+    const s = loadSettings(storage);
+    s.glow = 1.2;
+    s.layers.shafts = false;
+    saveSettings(s, storage);
+    const again = loadSettings(storage);
+    expect(again.glow).toBe(1.2);
+    expect(again.layers.shafts).toBe(false);
+    expect(loadSettings(memoryStorage(JSON.stringify({ glow: 'loud', layers: { bogus: 1 } }))).glow).toBe(
+      BLOOM.strength,
+    );
+  });
+
+  it('survives a storage that throws', () => {
+    const broken = {
+      getItem: () => {
+        throw new Error('denied');
+      },
+      setItem: () => {
+        throw new Error('denied');
+      },
+    };
+    expect(() => saveSettings(loadSettings(broken), broken)).not.toThrow();
+  });
+});
+
+describe('level of detail', () => {
+  it('smoothstep is clamped and monotonic', () => {
+    expect(smoothstep(0, 1, -5)).toBe(0);
+    expect(smoothstep(0, 1, 5)).toBe(1);
+    expect(smoothstep(0, 1, 0.75)).toBeGreaterThan(smoothstep(0, 1, 0.25));
+  });
+
+  it('shows fine detail up close and hides it far away', () => {
+    expect(lodAt(LOD.detailNear - 1).fine).toBe(1);
+    expect(lodAt(LOD.detailFar + 1).fine).toBe(0);
+  });
+
+  it('eases glow down towards the overview', () => {
+    expect(lodAt(1).glow).toBeCloseTo(1, 1);
+    expect(lodAt(LOD.glowFar + 100).glow).toBeCloseTo(LOD.glowFarFactor, 5);
+  });
+});
+
+describe('geometry helpers', () => {
+  it('builds an orthonormal frame for sloped and vertical runs', () => {
+    for (const d of [new Vector3(0, 0.45, 0.9).normalize(), new Vector3(0, -1, 0)]) {
+      const { s, u } = frame(d);
+      expect(s.dot(u)).toBeCloseTo(0, 9);
+      expect(s.dot(d)).toBeCloseTo(0, 9);
+      expect(u.dot(d)).toBeCloseTo(0, 9);
+      expect(s.length()).toBeCloseTo(1, 9);
+    }
+  });
+
+  it('corbel profile narrows from floor width to top width', () => {
+    const p = corbelProfile({ floorWidth: 2.1, topWidth: 1, height: 8.6, start: 2.2, courses: 7 });
+    const top = p.filter(([, y]) => Math.abs(y - 8.6) < 1e-9);
+    expect(Math.max(...top.map(([x]) => x)) * 2).toBeCloseTo(1, 6);
+    expect(Math.max(...p.map(([x]) => x)) * 2).toBeCloseTo(2.1, 6);
+  });
+
+  it('rng is deterministic', () => {
+    const a = createRng(5);
+    const b = createRng(5);
+    expect([a(), a(), a()]).toEqual([b(), b(), b()]);
+  });
+});
