@@ -6,6 +6,29 @@ import { shaftRoutes } from './shafts.js';
 const V = (x, y, z) => new Vector3(x, y, z);
 const mid = (a, b, t = 0.5) => a.clone().lerp(b, t);
 
+/** The layer each place belongs to, so its label can hide when that layer is switched off. */
+const LAYER_OF = Object.freeze({
+  entrance: 'passages',
+  descending: 'passages',
+  plugs: 'passages',
+  robbers: 'passages',
+  ascending: 'passages',
+  gallery: 'chambers',
+  queens: 'chambers',
+  door: 'shafts',
+  behindDoor: 'details',
+  antechamber: 'chambers',
+  kings: 'chambers',
+  kingsShaft: 'shafts',
+  relieving: 'relieving',
+  cartouches: 'details',
+  well: 'well',
+  corridor: 'discoveries',
+  subterranean: 'chambers',
+  bigVoid: 'discoveries',
+  apex: 'shell',
+});
+
 /**
  * Named places for the "Go to" list and the in-scene labels.
  * `dist` is the camera distance used when flying to the place; `major`
@@ -20,7 +43,7 @@ export function buildPois(S, L) {
   const gap = doorSpec(S);
   const voidCentre = mid(L.galleryFoot, L.galleryTop).add(V(0, S.gallery.height + S.scanPyramids.bigVoid.above, 0));
 
-  return [
+  const places = [
     { id: 'entrance', name: 'Entrance', pos: L.entrance, dist: 12, major: true },
     { id: 'descending', name: 'Descending Passage', pos: mid(L.entrance, L.pitchEnd, 0.55), dist: 26 },
     { id: 'plugs', name: 'Granite Plugs', pos: L.junction.clone().addScaledVector(L.up, 2.5), dist: 9 },
@@ -52,7 +75,7 @@ export function buildPois(S, L) {
     {
       id: 'cartouches',
       name: 'Khufu Cartouches',
-      pos: V(kingsMid.x, L.relieving[4].floor + 0.5, kingsMid.z),
+      pos: V(kingsMid.x, L.relieving.at(-1).floor + 0.5, kingsMid.z),
       dist: 2.5,
     },
     { id: 'well', name: 'Well Shaft', pos: wellRoute(S, L).grotto, dist: 14 },
@@ -72,4 +95,5 @@ export function buildPois(S, L) {
     { id: 'bigVoid', name: 'Big Void (ScanPyramids)', pos: voidCentre, dist: 26 },
     { id: 'apex', name: 'Apex', pos: V(0, L.height, 0), dist: 40, major: true },
   ];
+  return places.map((p) => ({ ...p, layer: LAYER_OF[p.id] }));
 }

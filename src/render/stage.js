@@ -11,9 +11,7 @@ import { BLOOM, CAMERA } from '../config.js';
  * Everything else talks to the GPU only through this object.
  */
 export function createStage(container) {
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
   const renderer = new WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(pixelRatio);
   container.append(renderer.domElement);
 
   const scene = new Scene();
@@ -24,7 +22,6 @@ export function createStage(container) {
   // Multisampled float target: smooth fat-line edges and HDR headroom for bloom.
   const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: 4 });
   const composer = new EffectComposer(renderer, target);
-  composer.setPixelRatio(pixelRatio);
   composer.addPass(new RenderPass(scene, camera));
   const bloom = new UnrealBloomPass(new Vector2(1, 1), BLOOM.strength, BLOOM.radius, BLOOM.threshold);
   composer.addPass(bloom);
@@ -40,6 +37,13 @@ export function createStage(container) {
     autoRotateSpeed: CAMERA.autoRotateSpeed,
   });
 
+  // The scene is drawn only when something changed, so an idle page costs no GPU time.
+  let dirty = true;
+  const invalidate = () => {
+    dirty = true;
+  };
+  controls.addEventListener('change', invalidate);
+
   /** Fat-line materials need the viewport size to keep widths in pixels. */
   const lineMaterials = new Set();
   const size = { width: 1, height: 1 };
@@ -50,9 +54,14 @@ export function createStage(container) {
     size.height = Math.max(1, h);
     camera.aspect = size.width / size.height;
     camera.updateProjectionMatrix();
+    // Re-read the pixel ratio so browser zoom or moving to another monitor stays sharp.
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+    renderer.setPixelRatio(pixelRatio);
+    composer.setPixelRatio(pixelRatio);
     renderer.setSize(size.width, size.height);
     composer.setSize(size.width, size.height);
     for (const m of lineMaterials) m.resolution.set(size.width, size.height);
+    invalidate();
   }
   const observer = new ResizeObserver(resize);
   observer.observe(container);
@@ -71,9 +80,12 @@ export function createStage(container) {
       last = now;
       update(now, dt);
       controls.update(dt);
-      camera.updateMatrixWorld();
-      beforeRender?.(now);
-      composer.render(dt);
+      if (dirty) {
+        dirty = false;
+        camera.updateMatrixWorld();
+        beforeRender?.(now);
+        composer.render(dt);
+      }
       frameId = requestAnimationFrame(tick);
     };
     frameId = requestAnimationFrame(tick);
@@ -103,6 +115,7 @@ export function createStage(container) {
     bloom,
     size,
     start,
+    invalidate,
     registerLineMaterials,
     dispose,
     get distance() {

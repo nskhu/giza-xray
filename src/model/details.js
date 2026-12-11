@@ -1,5 +1,6 @@
 import { Vector3 } from 'three';
-import { runFrame } from '../geometry/builders.js';
+import { centred } from '../geometry/frames.js';
+import { runFrame, tube } from '../geometry/builders.js';
 import { createRng } from '../geometry/rng.js';
 import { shaftRoutes } from './shafts.js';
 
@@ -163,6 +164,9 @@ export function buildDetails(layers, S, L) {
 
   // South door (Gantenbrink): drilled in 2002, second stone and red marks behind it.
   const south = runFrame(...routes.queensSouth.slice(1));
+  // The shaft walls continue past the door, around the gap and the second stone.
+  const section = centred(S.shafts.queens.section, S.shafts.queens.section);
+  tube(layers.shafts, south.at(south.length), south.at(south.length + spec.secondStone), section, { ring: 2.5 });
   slab(layers, south, south.length, D.door.thickness, D.door.slab / 2);
   fittings(layers, south, south.length, D.door.fitting);
   drillHole(layers, south, south.length, D.door.thickness, D.door);

@@ -18,6 +18,8 @@ export class Layer {
     this.group = new Group();
     this.group.name = id;
     this.buckets = { main: { pos: [], col: [] }, fine: { pos: [], col: [] } };
+    /** @type {{ material: LineMaterial, lines: LineSegments2, fine: boolean, baseWidth: number }[]} */
+    this.parts = [];
   }
 
   /**
@@ -61,12 +63,26 @@ export class Layer {
         blending: AdditiveBlending,
       });
       const lines = new LineSegments2(geometry, material);
-      material.userData = { baseWidth: LINE_WIDTH[kind], fine: kind === 'fine', object: lines };
       lines.frustumCulled = false;
+      this.parts.push({ material, lines, fine: kind === 'fine', baseWidth: LINE_WIDTH[kind] });
       this.group.add(lines);
       materials.push(material);
     }
     return materials;
+  }
+
+  /**
+   * Apply the level of detail and line weight. Buckets that have fully faded out are not drawn at all.
+   * @param {{ main: number, fine: number }} lod opacity per bucket
+   * @param {number} weight multiplier on the base line width
+   */
+  applyLod(lod, weight) {
+    for (const { material, lines, fine, baseWidth } of this.parts) {
+      const opacity = fine ? lod.fine : lod.main;
+      material.linewidth = baseWidth * weight;
+      material.opacity = opacity;
+      lines.visible = opacity > 0.01;
+    }
   }
 
   dispose() {

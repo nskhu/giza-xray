@@ -102,13 +102,19 @@ export function wallCourses(layer, min, max, { courseHeight, blockLength, seed, 
   }
 }
 
-/** Walk from `start` along `dir` until the ray leaves the pyramid shell. */
+/**
+ * Point where a ray from `start` along `dir` leaves the pyramid shell, solved
+ * exactly: on a face, |p| = halfBase * (1 - y / height). Falls back to a point
+ * far along the ray if it never leaves (which a rising shaft always does).
+ */
 export function shaftToShell(start, dir, { halfBase, height }) {
-  const p = start.clone();
-  for (let i = 0; i < 8000; i++) {
-    p.addScaledVector(dir, 0.25);
-    const half = halfBase * (1 - p.y / height);
-    if (Math.abs(p.x) >= half || Math.abs(p.z) >= half) return p;
+  let exit = Infinity;
+  for (const axis of ['x', 'z']) {
+    const side = Math.sign(start[axis]) || Math.sign(dir[axis]) || 1;
+    const closing = side * dir[axis] + (halfBase * dir.y) / height;
+    if (closing <= 0) continue;
+    const t = (halfBase * (1 - start.y / height) - side * start[axis]) / closing;
+    if (t >= 0) exit = Math.min(exit, t);
   }
-  return p;
+  return start.clone().addScaledVector(dir, Number.isFinite(exit) ? exit : 2000);
 }

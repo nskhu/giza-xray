@@ -20,7 +20,7 @@ export const SURVEY = frozen({
     halfBase: 115.17, // [M] W: 230.34 m original side
     height: 146.6, // [M] W: original height (138.5 m today)
     heightToday: 138.5, // [M] W
-    courses: 210, // [E] 203 survive today (W); about 210 originally
+    courses: 218, // [E] 203 survive today (W); the generated profile reaches heightToday at course 203
     firstCourse: 1.49, // [M] P: tallest course (generated courses are rescaled, so the drawn value is about 2% less)
     topCourse: 0.55, // [M] Petrie: 54-57 cm near the summit
   }),
@@ -60,12 +60,12 @@ export const SURVEY = frozen({
     greatStepDepth: 1.56, // [M] P
   }),
 
-  // [M] P Sec. 40: the floor drops 23.5 in at 1307 in from the gallery doorway; W gives heights 1.17 and 1.68 m
+  // [M] P Sec. 40: the floor drops 23.5 in at 1307 in from the gallery doorway
   horizontalPassage: frozen({
-    heightLow: 1.17,
-    heightHigh: 1.77,
-    /* [D] heightLow + stepDrop */ stepAt: 33.2,
-    stepDrop: 0.6,
+    heightLow: 1.17, // [M] W
+    heightHigh: 1.77, // [D] heightLow + stepDrop, so the roof stays level (W gives 1.68 m)
+    stepAt: 33.2, // [M] P
+    stepDrop: 0.6, // [M] P: 23.5 in
   }),
 
   queens: frozen({

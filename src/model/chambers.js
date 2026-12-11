@@ -33,17 +33,20 @@ function subterranean({ chambers }, S, L) {
 
 function grandGallery({ chambers, passages }, S, L) {
   const g = S.gallery;
+  // Published gallery heights are vertical; the profile is drawn square to the slope, so scale by cos(angle).
+  const vertical = Math.cos((g.angle * Math.PI) / 180);
   const profile = corbelProfile({
     floorWidth: g.floorWidth,
     topWidth: g.topWidth,
-    height: g.height,
-    start: g.corbelStart,
+    height: g.height * vertical,
+    start: g.corbelStart * vertical,
     courses: g.corbels,
   });
-  tube(chambers, L.galleryFoot, L.galleryTop, profile, { ring: 1.5, k: 1.15 });
+  // The gallery ends at the face of the Great Step.
+  tube(chambers, L.galleryFoot, L.stepFront, profile, { ring: 1.5, k: 1.15 });
 
   // Side ramps flanking the central floor, with 27 slots cut into each.
-  const run = runFrame(L.galleryFoot, L.galleryTop);
+  const run = runFrame(L.galleryFoot, L.stepFront);
   const inner = (g.floorWidth - 2 * g.rampWidth) / 2;
   for (const side of [-1, 1]) {
     const edge = side * (g.floorWidth / 2);
@@ -53,7 +56,7 @@ function grandGallery({ chambers, passages }, S, L) {
       [side * inner, g.rampHeight],
       [edge, g.rampHeight],
     ];
-    tube(passages, L.galleryFoot, L.galleryTop, ramp, { ring: 20, k: 0.8 });
+    tube(passages, L.galleryFoot, L.stepFront, ramp, { ring: 20, k: 0.8 });
     for (let i = 0; i < g.slotsPerSide; i++) {
       const t = ((i + 0.5) * run.length) / g.slotsPerSide;
       const s0 = side * (inner + 0.05);
@@ -77,11 +80,11 @@ function grandGallery({ chambers, passages }, S, L) {
   const stepStart = L.stepFront;
   box(
     passages,
-    V(x - 1.05, L.kings.min.y - L.greatStepHeight, stepStart.z),
-    V(x + 1.05, L.kings.min.y, stepStart.z + S.gallery.greatStepDepth),
+    V(x - g.floorWidth / 2, L.kings.min.y - L.greatStepHeight, stepStart.z),
+    V(x + g.floorWidth / 2, L.kings.min.y, stepStart.z + g.greatStepDepth),
     { k: 1.8 },
   );
-  const lowStart = V(x, L.kings.min.y, stepStart.z + S.gallery.greatStepDepth);
+  const lowStart = V(x, L.kings.min.y, stepStart.z + g.greatStepDepth);
   tube(chambers, lowStart, V(x, L.kings.min.y, L.anteStart), rect(1.05, 1.1), { ring: 1.1 });
 }
 

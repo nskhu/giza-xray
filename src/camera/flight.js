@@ -58,6 +58,7 @@ export class Flight {
     const e = easeInOutCubic(t);
     this.controls.target.lerpVectors(this.fromTarget, this.toTarget, e);
     this.camera.position.lerpVectors(this.fromPos, this.toPos, e);
+    this.controls.dispatchEvent({ type: 'change' }); // tells the render loop the view moved
     if (t >= 1) this.active = false;
   }
 }

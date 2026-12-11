@@ -27,14 +27,8 @@ function webglAvailable() {
   }
 }
 
-function showUnsupported() {
-  document.body.append(
-    h(
-      'p',
-      { class: 'fatal', role: 'alert' },
-      'This viewer needs WebGL 2, which is unavailable or disabled in this browser.',
-    ),
-  );
+function showError(message) {
+  document.body.append(h('p', { class: 'fatal', role: 'alert' }, message));
 }
 
 function main() {
@@ -64,7 +58,11 @@ function main() {
   stage.camera.position.copy(home.target).addScaledVector(home.direction, home.distance);
   stage.controls.target.copy(home.target);
 
-  const persist = () => saveSettings(settings);
+  // Every setting change is saved and triggers a redraw (the scene is only drawn when something changed).
+  const persist = () => {
+    saveSettings(settings);
+    stage.invalidate();
+  };
   let currentPlace = null;
 
   function goto(id, { instant = false } = {}) {
@@ -77,7 +75,12 @@ function main() {
     history.replaceState(null, '', id ? `#${id}` : location.pathname + location.search);
   }
 
-  const labels = createLabels(document.getElementById('labels'), model.pois, goto);
+  const labels = createLabels(
+    document.getElementById('labels'),
+    model.pois,
+    goto,
+    (id) => settings.layers[id] !== false,
+  );
   labels.setVisible(settings.labels);
 
   const panel = createPanel(document.getElementById('panel'), {
@@ -136,12 +139,7 @@ function main() {
       flight.update(now);
       const distance = stage.distance;
       const lod = lodAt(distance);
-      for (const m of model.materials) {
-        const opacity = m.userData.fine ? lod.fine : lod.main;
-        m.linewidth = m.userData.baseWidth * settings.weight;
-        m.opacity = opacity;
-        m.userData.object.visible = opacity > 0.01; // fully faded buckets are not drawn at all
-      }
+      for (const layer of model.layers) layer.applyLod(lod, settings.weight);
       stage.bloom.strength = settings.glow * lod.glow;
       distanceEl.textContent = distance < 10 ? distance.toFixed(1) : String(Math.round(distance));
     },
@@ -150,5 +148,13 @@ function main() {
   );
 }
 
-if (webglAvailable()) main();
-else showUnsupported();
+if (!webglAvailable()) {
+  showError('This viewer needs WebGL 2, which is unavailable or disabled in this browser.');
+} else {
+  try {
+    main();
+  } catch (error) {
+    console.error(error);
+    showError('Something went wrong while building the model. Please reload the page.');
+  }
+}

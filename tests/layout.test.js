@@ -156,3 +156,34 @@ describe('masonry courses', () => {
     expect(thickness.at(-1)).toBeLessThan(0.7);
   });
 });
+
+describe('pyramid proportions', () => {
+  const { halfBase, height, heightToday, courses } = SURVEY.pyramid;
+
+  it('has the known casing slope and seked', () => {
+    expect((Math.atan2(height, halfBase) * 180) / Math.PI).toBeCloseTo(51.84, 1); // about 51.84 degrees
+    expect((7 * halfBase) / height).toBeCloseTo(5.5, 1); // a seked of 5 1/2 palms
+  });
+
+  it('has a perimeter to height ratio close to two pi', () => {
+    expect(Math.abs((8 * halfBase) / height - 2 * Math.PI) / (2 * Math.PI)).toBeLessThan(0.002);
+  });
+
+  it('puts the present-day top at about the 203rd course', () => {
+    const tops = courseHeights({ ...SURVEY.pyramid });
+    expect(tops).toHaveLength(courses);
+    expect(tops.findIndex((y) => y >= heightToday) + 1).toBeGreaterThanOrEqual(202);
+    expect(tops.findIndex((y) => y >= heightToday) + 1).toBeLessThanOrEqual(204);
+  });
+});
+
+describe('shaft exits', () => {
+  it('lie exactly on the pyramid face', () => {
+    const routes = shaftRoutes(SURVEY, L);
+    for (const route of [routes.kingsNorth, routes.kingsSouth]) {
+      const end = route.at(-1);
+      const face = SURVEY.pyramid.halfBase * (1 - end.y / SURVEY.pyramid.height);
+      expect(Math.max(Math.abs(end.x), Math.abs(end.z))).toBeCloseTo(face, 6);
+    }
+  });
+});

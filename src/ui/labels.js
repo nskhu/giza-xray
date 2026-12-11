@@ -6,7 +6,7 @@ import { h } from './dom.js';
  * Screen-space labels anchored to 3D points. They are decorative duplicates of
  * the "Go to" list, so they are hidden from assistive tech and the tab order.
  */
-export function createLabels(container, pois, onSelect) {
+export function createLabels(container, pois, onSelect, isLayerVisible = () => true) {
   const ndc = new Vector3();
   const items = pois.map((poi) => {
     const el = h(
@@ -26,6 +26,11 @@ export function createLabels(container, pois, onSelect) {
     update(camera, width, height) {
       if (container.hidden) return;
       for (const { poi, el } of items) {
+        if (!isLayerVisible(poi.layer)) {
+          el.style.opacity = '0';
+          el.style.pointerEvents = 'none';
+          continue;
+        }
         ndc.copy(poi.pos).project(camera);
         const onScreen = ndc.z < 1 && Math.abs(ndc.x) < 1.1 && Math.abs(ndc.y) < 1.1;
         if (!onScreen) {
