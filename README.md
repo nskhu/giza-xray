@@ -6,8 +6,6 @@ to individual stone blocks.
 
 ![The whole pyramid, with passages, chambers and shafts glowing inside](docs/overview.png)
 
-![Close-up of the King's Chamber with its stone courses and an air shaft](docs/kings-chamber.png)
-
 ## Run it
 
 ```
