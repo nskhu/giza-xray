@@ -178,7 +178,7 @@ export const SURVEY = frozen({
       drillOffset: [-0.04, 0.045], // [E] where the hole is on the door is not published
       // [G] two copper rods pushed through drilled holes and bent down about 90 degrees; the left one is broken
       // about halfway and its stub lies at the end of the block in front. Sizes and heights are not published.
-      fitting: frozen({ rodRadius: 0.004, spacing: 0.09, height: 0.02, reach: 0.03, drop: 0.03, sealRadius: 0.014 }), // [E]
+      fitting: frozen({ rodRadius: 0.004, spacing: 0.09, height: 0.045, reach: 0.03, drop: 0.075, sealRadius: 0.014 }), // [E] read off Gantenbrink's close-up photo (scale: the 20 cm shaft); how far the rods stand out is not visible
       loopRadius: 0.006, // [R] Djedi saw the rods' back ends curled into small loops
       crackAmplitude: 0.012, // [E] R: the second stone is cracked
     }),
