@@ -6,6 +6,8 @@ An interactive X-ray cutaway of the Great Pyramid of Giza. The whole structure i
 passages, chambers and air shafts show up as glowing lines inside it. Zoom from the full pyramid down
 to individual stone blocks.
 
+**[Live demo](https://nskhu.github.io/giza-xray/)**
+
 ![The whole pyramid, with passages, chambers and shafts glowing inside](docs/overview.png)
 
 ## Run it
