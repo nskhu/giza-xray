@@ -1,5 +1,7 @@
 # Great Pyramid X-Ray
 
+[![CI](https://github.com/nskhu/giza-xray/actions/workflows/ci.yml/badge.svg)](https://github.com/nskhu/giza-xray/actions/workflows/ci.yml)
+
 An interactive X-ray cutaway of the Great Pyramid of Giza. The whole structure is see-through, so the
 passages, chambers and air shafts show up as glowing lines inside it. Zoom from the full pyramid down
 to individual stone blocks.
