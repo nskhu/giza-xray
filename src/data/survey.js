@@ -6,7 +6,9 @@
  *   [E] estimate where sources disagree or only a range is published
  * Source keys: W = Wikipedia "Great Pyramid of Giza"; P = Petrie, "Pyramids and
  * Temples of Gizeh" (1883) as quoted by J. Alison (home.hiwaay.net/~jalison);
- * G = Gantenbrink / Djedi shaft reports; S = ScanPyramids (muon imaging, 2016-2023).
+ * G = Gantenbrink / Djedi shaft reports; S = ScanPyramids (muon imaging, 2016-2023);
+ * R = Pyramid Rover (2002) and Djedi (2011) door reports, as summarised on Wikipedia and in the
+ * National Geographic coverage; V = Vyse, "Operations at the Pyramids of Gizeh" (1837), via Wikipedia.
  *
  * Frame: x east, y up, z south. Origin at the centre of the base, base at y = 0.
  */
@@ -162,6 +164,33 @@ export const SURVEY = frozen({
     eastOffset: 2.5, // [E]
     straightRun: 27, // [M] W
     section: 1.2, // [E]
+  }),
+
+  // Very small features. Their existence is reported; most exact sizes and positions are not, so those are [E].
+  details: frozen({
+    door: frozen({
+      slab: 0.21, // [E] R: reported as about 21 cm square, in a 20 cm shaft
+      thickness: 0.083, // [E] R: 3.25 in from the Pyramid Rover ultrasonic test; other sources say 6 cm
+      gapBehind: 0.2, // [E] R: the second stone lies 19 to 21 cm behind the first
+      drillRadius: 0.0095, // [M] R: the 2002 hole is about 3/4 in across
+      drillOffset: [-0.04, 0.045], // [E] where the hole is on the door is not published
+      fitting: frozen({ width: 0.05, height: 0.035, spacing: 0.09, reach: 0.02 }), // [E] two copper fittings, sizes not published
+      northFitting: frozen({ width: 0.04, height: 0.03, spacing: 0.09, reach: 0.015 }), // [E] the north door's are thinner
+      crackAmplitude: 0.012, // [E] R: the second stone is cracked
+    }),
+    // [R] Djedi found a thick red line and three red figures at about 45 degrees to it, in the gap.
+    marks: frozen({ lineAt: 0.06, lineLength: 0.14, figures: 3, figureLength: 0.03, angle: 45 }), // [E]
+    // [V] Khufu's name appears more than a dozen times, mostly in the upper chambers; positions are not published.
+    graffiti: frozen({
+      chambers: [3, 4], // [V] Lady Arbuthnot's and Campbell's Chambers (index from the lowest)
+      perChamber: 6, // [E]
+      size: [0.13, 0.32], // [E] cartouche width and height
+      clearance: 0.22, // [E]
+      clearanceJitter: 0.12, // [E]
+      edgeMargin: 0.8, // [E]
+      inset: 0.01,
+      seed: 1837,
+    }),
   }),
 
   // Detected by muon imaging; positions are approximate by nature.

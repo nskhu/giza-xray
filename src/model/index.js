@@ -2,6 +2,7 @@ import { LAYERS } from '../config.js';
 import { Layer } from '../geometry/Layer.js';
 import { SURVEY } from '../data/survey.js';
 import { buildChambers } from './chambers.js';
+import { buildDetails } from './details.js';
 import { buildDiscoveries, buildWell } from './extras.js';
 import { buildGround } from './ground.js';
 import { computeLayout } from './layout.js';
@@ -24,6 +25,7 @@ export function buildPyramid(survey = SURVEY) {
   buildPassages(byId, survey, layout);
   buildChambers(byId, survey, layout);
   buildShafts(byId, survey, layout);
+  buildDetails(byId, survey, layout);
   buildWell(byId, survey, layout);
   buildDiscoveries(byId, survey, layout);
 

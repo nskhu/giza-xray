@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { BLOOM, LAYERS, LOD, STORAGE_KEY } from '../src/config.js';
 import { corbelProfile, frame } from '../src/geometry/frames.js';
+import { SURVEY } from '../src/data/survey.js';
 import { createRng } from '../src/geometry/rng.js';
+import { cartouchePlacements, doorSpec } from '../src/model/details.js';
+import { computeLayout } from '../src/model/layout.js';
 import { lodAt, smoothstep } from '../src/render/lod.js';
 import { loadSettings, saveSettings } from '../src/settings.js';
 import { Vector3 } from 'three';
@@ -88,5 +91,38 @@ describe('geometry helpers', () => {
     const a = createRng(5);
     const b = createRng(5);
     expect([a(), a(), a()]).toEqual([b(), b(), b()]);
+  });
+});
+
+describe('small details', () => {
+  const L = computeLayout(SURVEY);
+  const { door, marks } = SURVEY.details;
+  const spec = doorSpec(SURVEY);
+
+  it('keeps the red marks in the gap between the two stones', () => {
+    expect(spec.marksAt).toBeGreaterThan(spec.back);
+    expect(spec.marksAt + marks.figureLength).toBeLessThan(spec.secondStone);
+    expect(door.drillRadius * 2).toBeLessThan(door.slab / 4);
+  });
+
+  it('fits the door fittings on the door face', () => {
+    for (const f of [door.fitting, door.northFitting]) {
+      expect((f.spacing + f.width) / 2).toBeLessThan(door.slab / 2);
+      expect(f.height / 2).toBeLessThan(door.slab / 2);
+    }
+  });
+
+  it('puts every cartouche on a chamber wall, inside the chamber', () => {
+    const placements = cartouchePlacements(SURVEY, L);
+    expect(placements).toHaveLength(SURVEY.details.graffiti.chambers.length * SURVEY.details.graffiti.perChamber);
+    for (const p of placements) {
+      expect(p.y).toBeGreaterThanOrEqual(p.floor);
+      expect(p.y + p.height).toBeLessThanOrEqual(p.ceiling);
+      const { pad } = L.relieving[p.chamber];
+      expect(p.x).toBeGreaterThan(L.kings.min.x - pad);
+      expect(p.x).toBeLessThan(L.kings.max.x + pad);
+      expect(p.z).toBeGreaterThan(L.kings.min.z);
+      expect(p.z).toBeLessThan(L.kings.max.z);
+    }
   });
 });

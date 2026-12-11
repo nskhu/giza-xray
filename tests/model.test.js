@@ -31,7 +31,7 @@ describe('assembled model', () => {
 
   it('keeps every interior segment inside the pyramid footprint', () => {
     const { halfBase, height } = model.layout;
-    const interior = ['passages', 'chambers', 'relieving', 'well'];
+    const interior = ['passages', 'chambers', 'relieving', 'shafts', 'details', 'well'];
     for (const layer of model.layers.filter((l) => interior.includes(l.id))) {
       for (const { pos } of Object.values(layer.buckets)) {
         for (let i = 0; i < pos.length; i += 3) {

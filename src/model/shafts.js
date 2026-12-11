@@ -1,6 +1,6 @@
 import { Vector3 } from 'three';
 import { centred } from '../geometry/frames.js';
-import { runFrame, shaftToShell, tubePath } from '../geometry/builders.js';
+import { shaftToShell, tubePath } from '../geometry/builders.js';
 
 const V = (x, y, z) => new Vector3(x, y, z);
 const rad = (deg) => (deg * Math.PI) / 180;
@@ -60,18 +60,4 @@ export function buildShafts({ shafts }, S, L) {
   tubePath(shafts, routes.kingsSouth, kingsSection, { ring: 2.5 });
   tubePath(shafts, routes.queensNorth, queensSection, { ring: 2.5 });
   tubePath(shafts, routes.queensSouth, queensSection, { ring: 2.5 });
-
-  // Gantenbrink's door at the end of the south shaft, with the second stone found by Djedi behind it.
-  const [from, to] = routes.queensSouth.slice(1);
-  const run = runFrame(from, to);
-  for (const [t, k] of [
-    [run.length, 3.2],
-    [run.length + 0.25, 1.6],
-  ]) {
-    shafts.poly(
-      centred(0.22, 0.22).map(([s, u]) => run.at(t, s, u)),
-      true,
-      { k },
-    );
-  }
 }
