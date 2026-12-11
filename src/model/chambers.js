@@ -45,7 +45,7 @@ function grandGallery({ chambers, passages }, S, L) {
   // The gallery ends at the face of the Great Step.
   tube(chambers, L.galleryFoot, L.stepFront, profile, { ring: 1.5, k: 1.15 });
 
-  // Side ramps flanking the central floor, with 27 slots cut into each.
+  // Side ramps flanking the central floor, with the floor slots cut into each.
   const run = runFrame(L.galleryFoot, L.stepFront);
   const inner = (g.floorWidth - 2 * g.rampWidth) / 2;
   for (const side of [-1, 1]) {
@@ -199,10 +199,10 @@ function kings({ chambers, passages }, S, L) {
 
   // Granite coffer in the west half, long axis north-south.
   const [length, width, h] = k.coffer.outer;
-  const zMid = (min.z + max.z) / 2;
   const x0 = min.x + k.cofferWestOffset;
-  const cMin = V(x0, min.y, zMid - length / 2);
-  const cMax = V(x0 + width, min.y + h, zMid + length / 2);
+  const z0 = min.z + k.cofferNorthOffset;
+  const cMin = V(x0, min.y, z0);
+  const cMax = V(x0 + width, min.y + h, z0 + length);
   box(passages, cMin, cMax, { k: 2.2 });
   const w = k.coffer.wall;
   box(passages, V(cMin.x + w, min.y + w, cMin.z + w), V(cMax.x - w, cMax.y, cMax.z - w), { fine: true, k: 1.2 });

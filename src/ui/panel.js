@@ -103,7 +103,18 @@ export function createPanel(root, { layers, pois, settings, on }) {
   );
 
   root.append(
-    h('header', {}, h('h1', {}, 'Great Pyramid'), h('p', { class: 'sub' }, 'X-ray cutaway / Khufu / Giza'), collapse),
+    h(
+      'header',
+      {},
+      h('h1', {}, 'Great Pyramid'),
+      h('p', { class: 'sub' }, 'X-ray cutaway / Khufu / Giza'),
+      h(
+        'a',
+        { class: 'source', href: 'https://github.com/nskhu/giza-xray', target: '_blank', rel: 'noopener noreferrer' },
+        'Source on GitHub',
+      ),
+      collapse,
+    ),
     h('div', { id: 'panel-body', class: 'body' }, section('Layers', layerList), section('Go to', placeList), display),
   );
 

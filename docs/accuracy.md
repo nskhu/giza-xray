@@ -6,7 +6,7 @@ Wikipedia "Great Pyramid of Giza"; Petrie, _The Pyramids and Temples of Gizeh_ (
 Djedi shaft reports; ScanPyramids publications.
 
 Verified against Petrie's text (chapter 7, sections 39 to 55): the King's Chamber walls (north wall
-8.40 m south of centre, east wall 7.75 m east, west wall 2.74 m west), the Grand Gallery lying on the
+8.40 m south of centre, east wall 7.75 m east, west wall about 2.7 m west), the Grand Gallery lying on the
 same line as the Ascending Passage (about 7.3 m east), the Great Step at the pyramid's mid-plane, the
 Queen's passage step (33.2 m from the gallery doorway, floor dropping 0.6 m to the Queen's floor level
 of 21.21 m), the Queen's Chamber niche, and the antechamber position. Only some of these are independent checks in the tests (the Queen's floor level and the gallery
@@ -30,6 +30,11 @@ is an estimate (`[E]` in `survey.js`). Zoom in with the places "Gantenbrink's Do
 
 Left out because no size or position was found: the Dixon relics from 1872 (a dolerite ball, a copper
 hook and a piece of cedar), and the narrowed block and niches in the King's south shaft (Upuaut, 1992).
+
+Petrie's section 58 and nearby sections also fix the King's Chamber coffer position (about 1.23 m from the
+north wall, 1.38 m from the west wall), the nine roof beams and the granite leaf thickness (about 0.40 m).
+The Big Void's 2.5 m by 2.5 m section is a placeholder: the 2017 paper only says its cross-section is
+similar to the Grand Gallery's.
 
 Known weak points, where the model is an interpretation rather than a survey:
 

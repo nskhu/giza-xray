@@ -24,6 +24,8 @@ export const LOD = Object.freeze({
   detailFar: 300, // fine lines fully hidden above this
   glowFar: 520, // distance at which glow reaches its overview value
   glowFarFactor: 0.6, // glow multiplier in the overview, where many lines overlap
+  mainFadeRange: 200, // distance over which the main lines dim towards the overview
+  mainFadeAmount: 0.45, // how much dimmer they get at that distance
 });
 
 export const BLOOM = Object.freeze({ strength: 0.55, radius: 0.55, threshold: 0.08 });

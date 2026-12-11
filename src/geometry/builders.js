@@ -110,11 +110,12 @@ export function wallCourses(layer, min, max, { courseHeight, blockLength, seed, 
 export function shaftToShell(start, dir, { halfBase, height }) {
   let exit = Infinity;
   for (const axis of ['x', 'z']) {
-    const side = Math.sign(start[axis]) || Math.sign(dir[axis]) || 1;
-    const closing = side * dir[axis] + (halfBase * dir.y) / height;
-    if (closing <= 0) continue;
-    const t = (halfBase * (1 - start.y / height) - side * start[axis]) / closing;
-    if (t >= 0) exit = Math.min(exit, t);
+    for (const side of [-1, 1]) {
+      const closing = side * dir[axis] + (halfBase * dir.y) / height;
+      if (closing <= 0) continue;
+      const t = (halfBase * (1 - start.y / height) - side * start[axis]) / closing;
+      if (t >= 0) exit = Math.min(exit, t);
+    }
   }
   return start.clone().addScaledVector(dir, Number.isFinite(exit) ? exit : 2000);
 }

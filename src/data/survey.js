@@ -5,10 +5,10 @@
  *   [M] published measurement      [D] derived from other published figures
  *   [E] estimate where sources disagree or only a range is published
  * Source keys: W = Wikipedia "Great Pyramid of Giza"; P = Petrie, "Pyramids and
- * Temples of Gizeh" (1883) as quoted by J. Alison (home.hiwaay.net/~jalison);
+ * Temples of Gizeh" (1883), from the archive.org full text and as quoted by J. Alison (home.hiwaay.net/~jalison);
  * G = Gantenbrink / Djedi shaft reports; S = ScanPyramids (muon imaging, 2016-2023);
  * R = Pyramid Rover (2002) and Djedi (2011) door reports, as summarised on Wikipedia and in the
- * National Geographic coverage; V = Vyse, "Operations at the Pyramids of Gizeh" (1837), via Wikipedia.
+ * National Geographic coverage; U = Upuaut-2 robot findings (Gantenbrink, 1993); V = Vyse, "Operations at the Pyramids of Gizeh" (1837), via Wikipedia.
  *
  * Frame: x east, y up, z south. Origin at the centre of the base, base at y = 0.
  */
@@ -22,7 +22,7 @@ export const SURVEY = frozen({
     heightToday: 138.5, // [M] W
     courses: 218, // [E] 203 survive today (W); the generated profile reaches heightToday at course 203
     firstCourse: 1.49, // [M] P: tallest course (generated courses are rescaled, so the drawn value is about 2% less)
-    topCourse: 0.55, // [M] Petrie: 54-57 cm near the summit
+    topCourse: 0.55, // [M] P: 54-57 cm near the summit
   }),
 
   entrance: frozen({
@@ -52,10 +52,10 @@ export const SURVEY = frozen({
     floorWidth: 2.1, // [M] W, P
     topWidth: 1.0, // [M] W
     corbels: 7, // [M] P: seven overlapping courses
-    corbelStart: 2.2, // [E] height where the walls begin to step in
+    corbelStart: 2.29, // [M] W: the walls begin to step in at about 2.29 m (vertical height)
     rampWidth: 0.524, // [M] W: ramps flanking the 1.05 m central floor
     rampHeight: 0.6, // [E]
-    slotsPerSide: 27, // [M] W
+    slotsPerSide: 28, // [M] W: 56 floor slots in all (some sources count 27 per side)
     slotSize: 0.5, // [E]
     greatStepDepth: 1.56, // [M] P
   }),
@@ -87,14 +87,14 @@ export const SURVEY = frozen({
     height: 3.79, // [M] P
     upperWidth: 1.64, // [M] P
     lowerWidth: 1.05, // [M] P
-    portcullisThickness: 0.524, // [M] W
+    portcullisThickness: 0.4, // [M] P sec. 50: the granite leaf gauges 15.2 to 16.2 in (W says one cubit, 0.524 m)
     grooves: 3, // [E] three portcullis grooves are commonly described
   }),
 
   kings: frozen({
     length: 10.47, // [M] P: 20 cubits
     width: 5.24, // [M] P: 10 cubits
-    height: 5.86, // [M] P
+    height: 5.84, // [D] P sec. 55: floor 1691.4 to 1693.7 in, ceiling 1921.6 to 1923.7 in, about 230 in
     floorLevel: 43.0, // [M] P: 1692.8 in
     // [M] P Sec. 55 (inches from the pyramid centre): north wall 330.6 S, east wall 305.1 E
     northWallZ: 8.4,
@@ -102,15 +102,16 @@ export const SURVEY = frozen({
     shaftsFromEastWall: 2.5, // [M] W
     shaftHeight: 0.91, // [M] W: above the floor
     wallCourses: 5, // [M] P
-    roofBeams: 9, // [E]
+    roofBeams: 9, // [M] P sec. 53: nine granite beams
     coffer: frozen({ outer: [2.28, 0.98, 1.05], wall: 0.15 }), // [M] P: length N-S, width, height
-    cofferWestOffset: 1.2, // [E] distance of the coffer's west side from the west wall
+    cofferWestOffset: 1.38, // [M] P sec. 58: mean of 53.3 and 56.5 in from the west wall
+    cofferNorthOffset: 1.23, // [M] P sec. 58: mean of 47.7 and 48.9 in from the north wall (the south end is then 1.73 m from the south wall)
   }),
 
   relieving: frozen({
     // [M] Vyse and Perring 1837: heights are irregular (rough granite tops); these are mid-range values. Campbell's is [E].
     heights: [0.94, 0.9, 1.0, 0.9, 1.0],
-    eastWest: 11.7, // [M] Vyse: about 38 ft 4 in, slightly wider than the King's Chamber
+    eastWest: 11.7, // [M] V: about 38 ft 4 in, slightly wider than the King's Chamber
     slab: 1.5, // [E] granite beam thickness between chambers
     gableRise: 2.3, // [E] Campbell's Chamber gabled roof
   }),
@@ -129,21 +130,21 @@ export const SURVEY = frozen({
 
   shafts: frozen({
     queens: frozen({
-      section: 0.2, // [M]
+      section: 0.2, // [M] G
       horizontalSouth: 1.96, // [M] G
-      horizontalNorth: 1.93, // [M] G (Petrie: 80 in and 76 in)
+      horizontalNorth: 1.93, // [M] G (P: 80 in and 76 in)
       startHeight: 0.65, // [E]
       southAngle: 39.6, // [M] G: mean
       southLength: 59.4, // [M] G: first stone; Hawass 2003 gives 63.4 m, Wikipedia up to 65 m
       northAngle: 39.1, // [M] G: mean; ranges from 33.3 to 40.1 deg
       northBendAt: 18, // [M] G: bends west after about 18 m
       northBendShift: 1.2, // [E]
-      northLength: 63, // [M] 2003 robot reached about 63 m
+      northLength: 63, // [M] R: the 2003 robot reached about 63 m
     }),
     kings: frozen({
       section: [0.2, 0.14], // [M] W
-      horizontalNorth: 2.63, // [M] Upuaut: first horizontal block
-      horizontalSouth: 1.9, // [E]
+      horizontalNorth: 2.63, // [M] U: first horizontal block
+      horizontalSouth: 1.72, // [M] U: the first horizontal segment is 1.72 m long
       southAngle: 45, // [M] G
       northLowerAngle: 39.1, // [M] G: lower section
       northLowerLength: 16, // [E]
@@ -170,7 +171,7 @@ export const SURVEY = frozen({
   details: frozen({
     door: frozen({
       slab: 0.21, // [E] R: reported as about 21 cm square, in a 20 cm shaft
-      thickness: 0.083, // [E] R: 3.25 in from the Pyramid Rover ultrasonic test; other sources say 6 cm
+      thickness: 0.06, // [E] R: about 6 cm, said to be confirmed by Djedi; older sources say up to 8 cm
       gapBehind: 0.2, // [E] R: the second stone lies 19 to 21 cm behind the first
       drillRadius: 0.0095, // [M] R: the 2002 hole is about 3/4 in across
       drillOffset: [-0.04, 0.045], // [E] where the hole is on the door is not published

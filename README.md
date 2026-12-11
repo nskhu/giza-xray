@@ -32,7 +32,9 @@ Built with three.js and Vite. The model is generated from measured figures, not 
 ```
 src/data/     survey figures, each tagged with its source and confidence
 src/model/    turns the figures into geometry
+src/geometry/ line primitives (tubes, boxes, wall courses)
 src/render/   renderer, glow and level of detail
+src/camera/   animated fly-to between places
 src/ui/       control panel and labels
 tests/        checks the model against survey figures and for internal consistency
 ```

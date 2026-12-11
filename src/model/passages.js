@@ -36,7 +36,7 @@ export function buildPassages({ passages }, S, L) {
   tubePath(passages, L.horizontalPath, rect(width, S.horizontalPassage.heightHigh));
   passages.seg(L.stepStart, L.horizontalPath[0], { k: 1.8 });
 
-  // Al-Mamun's forced tunnel: straight south, then diagonally up and east to meet the ascending passage above the plugs.
+  // Al-Mamun's forced tunnel: straight south, then diagonally east (and very slightly down) to meet the ascending passage above the plugs.
   const rt = S.robbersTunnel;
   const t0 = V(rt.eastOffset, rt.height, L.faceZ(rt.height + rt.section));
   const t1 = t0.clone().add(V(0, 0, rt.straightRun));

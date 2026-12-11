@@ -5,6 +5,12 @@ import { h } from './dom.js';
 /**
  * Screen-space labels anchored to 3D points. They are decorative duplicates of
  * the "Go to" list, so they are hidden from assistive tech and the tab order.
+ *
+ * @param {HTMLElement} container element that holds the label buttons
+ * @param {{ id: string, name: string, pos: import('three').Vector3, dist: number, major?: boolean, layer: string }[]} pois
+ * @param {(id: string) => void} onSelect called when a label is clicked
+ * @param {(layerId: string) => boolean} [isLayerVisible] labels of hidden layers are not shown
+ * @returns {{ setVisible: (visible: boolean) => void, update: (camera: import('three').Camera, width: number, height: number) => void }}
  */
 export function createLabels(container, pois, onSelect, isLayerVisible = () => true) {
   const ndc = new Vector3();

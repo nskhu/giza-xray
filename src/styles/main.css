@@ -106,10 +106,6 @@ body {
   scrollbar-width: thin;
   scrollbar-color: #2a4650 transparent;
 }
-.panel.collapsed .body {
-  display: none;
-}
-
 h1 {
   margin: 0 0 2px;
   font-size: 13px;
@@ -117,6 +113,15 @@ h1 {
   letter-spacing: 0.18em;
   color: #fff;
   text-transform: uppercase;
+}
+.source {
+  display: inline-block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 10.5px;
+}
+.source:hover {
+  color: var(--accent);
 }
 .sub {
   margin: 0;
@@ -323,6 +328,10 @@ h2 {
 @media (max-width: 640px) {
   .collapse {
     display: block;
+  }
+  /* Only collapsible while the toggle button is visible. */
+  .panel.collapsed .body {
+    display: none;
   }
   .panel {
     width: calc(100% - 28px);

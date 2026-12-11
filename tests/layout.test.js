@@ -112,6 +112,13 @@ describe('air shafts', () => {
     expect(from.distanceTo(to)).toBeCloseTo(SURVEY.shafts.queens.southLength, 5);
   });
 
+  it('shaftToShell also finds the exit when the ray heads towards the opposite face', () => {
+    const end = shaftToShell(new Vector3(1, 50, 0), new Vector3(-0.6, 0.8, 0), SURVEY.pyramid);
+    const face = SURVEY.pyramid.halfBase * (1 - end.y / SURVEY.pyramid.height);
+    expect(Math.abs(end.x)).toBeCloseTo(face, 6);
+    expect(end.y).toBeLessThan(SURVEY.pyramid.height);
+  });
+
   it('shaftToShell stops where the ray leaves the pyramid', () => {
     const start = L.kings.min.clone().setY(50).setX(0).setZ(0);
     const end = shaftToShell(start, new Vector3(0, 0, -1), SURVEY.pyramid);
@@ -185,5 +192,16 @@ describe('shaft exits', () => {
       const face = SURVEY.pyramid.halfBase * (1 - end.y / SURVEY.pyramid.height);
       expect(Math.max(Math.abs(end.x), Math.abs(end.z))).toBeCloseTo(face, 6);
     }
+  });
+});
+
+describe("King's Chamber coffer", () => {
+  it("sits inside the chamber, with Petrie's margins on every side", () => {
+    const k = SURVEY.kings;
+    const [length, width] = k.coffer.outer;
+    const southMargin = k.width - k.cofferNorthOffset - length;
+    expect(southMargin).toBeGreaterThan(1.6);
+    expect(southMargin).toBeLessThan(1.85); // Petrie: 67.9 in from the south wall
+    expect(k.cofferWestOffset + width).toBeLessThan(k.length / 2);
   });
 });

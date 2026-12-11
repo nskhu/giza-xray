@@ -14,12 +14,12 @@ export function smoothstep(a, b, x) {
  */
 export function lodAt(distance) {
   const near = 1 - smoothstep(LOD.detailNear, LOD.detailFar, distance);
-  const far = smoothstep(0, 200, distance);
+  const far = smoothstep(0, LOD.mainFadeRange, distance);
   return {
     /** opacity of the fine (close-up) line buckets */
     fine: near,
     /** opacity of the main line buckets: slightly dimmer in the overview */
-    main: 1 - 0.45 * far,
+    main: 1 - LOD.mainFadeAmount * far,
     /** multiplier applied to the user's glow setting */
     glow: LOD.glowFarFactor + (1 - LOD.glowFarFactor) * (1 - smoothstep(0, LOD.glowFar, distance)),
   };
