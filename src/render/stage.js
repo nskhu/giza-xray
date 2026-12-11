@@ -43,6 +43,8 @@ export function createStage(container) {
     dirty = true;
   };
   controls.addEventListener('change', invalidate);
+  // After a lost GPU context three.js restores itself but does not redraw, so ask for a frame.
+  renderer.domElement.addEventListener('webglcontextrestored', invalidate);
 
   /** Fat-line materials need the viewport size to keep widths in pixels. */
   const lineMaterials = new Set();
@@ -54,7 +56,7 @@ export function createStage(container) {
     size.height = Math.max(1, h);
     camera.aspect = size.width / size.height;
     camera.updateProjectionMatrix();
-    // Re-read the pixel ratio so browser zoom or moving to another monitor stays sharp.
+    // Re-read the pixel ratio so browser zoom stays sharp.
     const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
     renderer.setPixelRatio(pixelRatio);
     composer.setPixelRatio(pixelRatio);

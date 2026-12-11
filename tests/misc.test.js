@@ -126,3 +126,22 @@ describe('small details', () => {
     }
   });
 });
+
+describe('blocked storage', () => {
+  it('falls back to defaults and does not throw when localStorage access is denied', () => {
+    const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      get() {
+        throw new Error('SecurityError');
+      },
+    });
+    try {
+      expect(loadSettings().glow).toBe(BLOOM.strength);
+      expect(() => saveSettings(loadSettings())).not.toThrow();
+    } finally {
+      if (original) Object.defineProperty(globalThis, 'localStorage', original);
+      else delete globalThis.localStorage;
+    }
+  });
+});

@@ -23,7 +23,7 @@ Then open the address it prints. Node 20.19+ (or 22.12+). It runs entirely in th
 
 - Drag to orbit, right-drag to pan, scroll to zoom towards the cursor.
 - Switch layers on and off, or jump to a place, from the panel. Labels in the scene are clickable too.
-- Add a place to the address, like `#kings` or `#queens`, to open it directly. `Esc` returns to the overview.
+- Add a place to the address, like `#kings` or `#queens`, to open it directly. `Esc` or `Home` returns to the overview.
 
 ## How it works
 
@@ -34,7 +34,7 @@ src/data/     survey figures, each tagged with its source and confidence
 src/model/    turns the figures into geometry
 src/render/   renderer, glow and level of detail
 src/ui/       control panel and labels
-tests/        checks the model against independent measurements
+tests/        checks the model against survey figures and for internal consistency
 ```
 
 `npm test` runs the tests, `npm run lint` checks the code, `npm run build` makes a static site.

@@ -21,7 +21,9 @@ function readHash() {
 
 function webglAvailable() {
   try {
-    return Boolean(document.createElement('canvas').getContext('webgl2'));
+    const gl = document.createElement('canvas').getContext('webgl2');
+    gl?.getExtension('WEBGL_lose_context')?.loseContext(); // release the probe context straight away
+    return Boolean(gl);
   } catch {
     return false;
   }
@@ -169,6 +171,8 @@ if (!webglAvailable()) {
     main();
   } catch (error) {
     console.error(error);
+    document.getElementById('stage')?.replaceChildren();
+    document.getElementById('panel')?.replaceChildren();
     showError('Something went wrong while building the model. Please reload the page.');
   }
 }

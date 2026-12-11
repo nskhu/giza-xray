@@ -2,6 +2,15 @@ import { BLOOM, LAYERS, SLIDERS, STORAGE_KEY } from './config.js';
 
 const clamp = (value, { min, max }) => Math.min(max, Math.max(min, value));
 
+/** Browsers throw on merely touching localStorage when it is blocked, so read it defensively. */
+const store = () => {
+  try {
+    return globalThis.localStorage;
+  } catch {
+    return undefined;
+  }
+};
+
 const defaults = () => ({
   glow: BLOOM.strength,
   weight: 1,
@@ -11,7 +20,7 @@ const defaults = () => ({
 });
 
 /** Load persisted settings, falling back to defaults on any problem. */
-export function loadSettings(storage = globalThis.localStorage) {
+export function loadSettings(storage = store()) {
   const base = defaults();
   try {
     const saved = JSON.parse(storage?.getItem(STORAGE_KEY) ?? 'null');
@@ -30,7 +39,7 @@ export function loadSettings(storage = globalThis.localStorage) {
   }
 }
 
-export function saveSettings(settings, storage = globalThis.localStorage) {
+export function saveSettings(settings, storage = store()) {
   try {
     storage?.setItem(STORAGE_KEY, JSON.stringify(settings));
   } catch {
