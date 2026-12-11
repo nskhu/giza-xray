@@ -27,8 +27,22 @@ function webglAvailable() {
   }
 }
 
+/** Shown instead of the viewer when it cannot run: a screenshot, the reason and a link to the project. */
 function showError(message) {
-  document.body.append(h('p', { class: 'fatal', role: 'alert' }, message));
+  document.body.append(
+    h(
+      'main',
+      { class: 'fatal', role: 'alert' },
+      h('img', {
+        src: `${import.meta.env.BASE_URL}fallback.jpg`,
+        alt: 'Screenshot of the X-ray model of the Great Pyramid',
+        width: '1280',
+        height: '720',
+      }),
+      h('p', {}, message),
+      h('a', { href: 'https://github.com/nskhu/giza-xray' }, 'View the project on GitHub'),
+    ),
+  );
 }
 
 function main() {
