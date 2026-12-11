@@ -175,7 +175,7 @@ export const SURVEY = frozen({
       floorGap: 0.006, // [E] G: a 5 to 7 mm gap under the slab, estimated against the robot's laser beam
       gapBehind: 0.21, // [M] R: Hawass, the second stone lies 21 cm behind the first
       drillRadius: 0.0095, // [E] R: the 2002 hole is taken as the 19 mm camera width; the position on the door is not published
-      drillOffset: [-0.04, 0.045], // [E] where the hole is on the door is not published
+      drillOffset: [0, -0.06], // [E] lower middle of the door, below and between the two rods; recalled from photos, no published measurement
       // [G] two copper rods pushed through drilled holes and bent down about 90 degrees; the left one is broken
       // about halfway and its stub lies at the end of the block in front. Sizes and heights are not published.
       fitting: frozen({ rodRadius: 0.004, spacing: 0.09, height: 0.045, reach: 0.03, drop: 0.075, sealRadius: 0.014 }), // [E] read off Gantenbrink's close-up photo (scale: the 20 cm shaft); how far the rods stand out is not visible
@@ -195,6 +195,9 @@ export const SURVEY = frozen({
       inset: 0.01,
       seed: 1837,
     }),
+    // [V] The gang inscription "Friends of Khufu" is painted on the south ceiling of the top chamber, towards its
+    // west end: a line of signs ending in a sideways cartouche. Its size and exact spot are not published.
+    inscription: frozen({ chamber: 4, width: 1.0, westMargin: 0.9, southMargin: 0.9, inset: 0.01 }), // [E]
   }),
 
   // Detected by muon imaging; positions are approximate by nature.

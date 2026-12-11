@@ -1,5 +1,5 @@
 import { Vector3 } from 'three';
-import { doorSpec } from './details.js';
+import { doorSpec, inscriptionPlacement } from './details.js';
 import { wellRoute } from './extras.js';
 import { shaftRoutes } from './shafts.js';
 
@@ -22,6 +22,7 @@ const LAYER_OF = Object.freeze({
   kingsShaft: 'shafts',
   relieving: 'relieving',
   cartouches: 'details',
+  friends: 'details',
   well: 'well',
   corridor: 'discoveries',
   subterranean: 'chambers',
@@ -38,6 +39,7 @@ export function buildPois(S, L) {
   const routes = shaftRoutes(S, L);
   const { kings } = L;
   const kingsMid = V((kings.min.x + kings.max.x) / 2, kings.min.y + 2.8, (kings.min.z + kings.max.z) / 2);
+  const insc = inscriptionPlacement(S, L);
   const doorAt = routes.queensSouth[2];
   const doorDir = doorAt.clone().sub(routes.queensSouth[1]).normalize();
   const gap = doorSpec(S);
@@ -77,6 +79,12 @@ export function buildPois(S, L) {
       name: 'Khufu Cartouches',
       pos: V(kingsMid.x, L.relieving.at(-1).floor + 0.5, kingsMid.z),
       dist: 2.5,
+    },
+    {
+      id: 'friends',
+      name: 'Friends of Khufu',
+      pos: V(insc.x + insc.width / 2, insc.y, insc.z - insc.height / 2),
+      dist: 1.6,
     },
     { id: 'well', name: 'Well Shaft', pos: wellRoute(S, L).grotto, dist: 14 },
     {

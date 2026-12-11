@@ -3,7 +3,7 @@ import { BLOOM, LAYERS, LOD, STORAGE_KEY } from '../src/config.js';
 import { corbelProfile, frame } from '../src/geometry/frames.js';
 import { SURVEY } from '../src/data/survey.js';
 import { createRng } from '../src/geometry/rng.js';
-import { cartouchePlacements, doorSpec } from '../src/model/details.js';
+import { cartouchePlacements, doorSpec, inscriptionPlacement } from '../src/model/details.js';
 import { computeLayout } from '../src/model/layout.js';
 import { lodAt, smoothstep } from '../src/render/lod.js';
 import { loadSettings, saveSettings } from '../src/settings.js';
@@ -110,6 +110,11 @@ describe('small details', () => {
     expect(f.spacing / 2 + f.sealRadius).toBeLessThan(door.slab / 2);
     expect(f.height + f.sealRadius).toBeLessThan(door.slab / 2);
     expect(f.height - f.drop).toBeGreaterThan(-door.slab / 2); // the bent rod stays above the floor
+    // the drill hole is clear of both rods, which hang down from their heads
+    const [hs, hu] = door.drillOffset;
+    expect(hu + door.drillRadius).toBeLessThan(f.height - f.drop);
+    expect(Math.abs(hs)).toBeLessThan(f.spacing / 2 - door.drillRadius);
+    expect(hu - door.drillRadius).toBeGreaterThan(-door.slab / 2);
   });
 
   it('puts every cartouche on a chamber wall, inside the chamber', () => {
@@ -143,5 +148,20 @@ describe('blocked storage', () => {
       if (original) Object.defineProperty(globalThis, 'localStorage', original);
       else delete globalThis.localStorage;
     }
+  });
+});
+
+describe('Friends of Khufu inscription', () => {
+  it('lies under the ceiling of the top chamber, inside its walls', () => {
+    const L = computeLayout(SURVEY);
+    const p = inscriptionPlacement(SURVEY, L);
+    const { min, max } = L.kings;
+    const { ceiling, floor, pad } = L.relieving[SURVEY.details.inscription.chamber];
+    expect(p.y).toBeLessThan(ceiling);
+    expect(p.y).toBeGreaterThan(floor);
+    expect(p.x).toBeGreaterThan(min.x - pad);
+    expect(p.x + p.width).toBeLessThan(max.x + pad);
+    expect(p.z).toBeLessThan(max.z);
+    expect(p.z - p.height).toBeGreaterThan(min.z);
   });
 });

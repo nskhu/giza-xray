@@ -145,6 +145,100 @@ function redMarks({ details }, run, t0, M, floorU) {
   }
 }
 
+/**
+ * Where the "Friends of Khufu" gang inscription goes: on the ceiling of the top relieving chamber, towards its
+ * south-west corner. Pure, so it can be tested against the chamber bounds.
+ */
+export function inscriptionPlacement(S, L) {
+  const I = S.details.inscription;
+  const { floor, ceiling, pad } = L.relieving[I.chamber];
+  const { min, max } = L.kings;
+  const height = I.width / SIGN_WIDTH;
+  return {
+    floor,
+    y: ceiling - I.inset,
+    x: min.x - pad + I.westMargin,
+    z: max.z - I.southMargin,
+    width: I.width,
+    height,
+  };
+}
+
+// The inscription as drawn in Gantenbrink-style line art, in a box SIGN_WIDTH wide and 1 tall: a standing figure
+// with raised arms, a bird, a staff, three strokes, then a bar and a sideways cartouche with two small signs.
+const SIGN_WIDTH = 4.2;
+const SIGNS = [
+  [
+    [0.25, 0],
+    [0.25, 0.7],
+  ],
+  [
+    [0.05, 1],
+    [0.25, 0.7],
+    [0.45, 1],
+  ],
+  [
+    [0.7, 0.1],
+    [0.9, 0.55],
+    [1.1, 0.7],
+    [1.3, 0.95],
+  ],
+  [
+    [0.9, 0.55],
+    [1.15, 0.2],
+  ],
+  [
+    [1.7, 0],
+    [1.7, 1],
+  ],
+  [
+    [1.7, 0.2],
+    [1.9, 0.15],
+  ],
+  [
+    [2.1, 0.05],
+    [2.1, 0.95],
+  ],
+  [
+    [2.25, 0.05],
+    [2.25, 0.95],
+  ],
+  [
+    [2.4, 0.05],
+    [2.4, 0.95],
+  ],
+  [
+    [2.6, 0],
+    [2.6, 1],
+  ],
+  [
+    [3.0, 0.25],
+    [3.15, 0.65],
+    [3.3, 0.35],
+  ],
+  [
+    [3.5, 0.2],
+    [3.6, 0.7],
+    [3.75, 0.3],
+  ],
+];
+
+/** The gang inscription: a line of red signs under the ceiling, reading west to east. */
+function inscription({ details }, { y, x, z, height }) {
+  const k = height; // metres per unit of the sign box
+  // Seen from inside the chamber, looking up with north at the top, east is on the left: mirror so it reads west to east.
+  const at = (a, b) => V(x + (SIGN_WIDTH - a) * k, y, z - b * k);
+  for (const stroke of SIGNS) {
+    details.poly(
+      stroke.map(([a, b]) => at(a, b)),
+      false,
+      { fine: true, k: 2.6 },
+    );
+  }
+  const oval = ellipse(0.75, 0.5, 20).map(([da, db]) => at(3.35 + da, 0.5 + db));
+  details.poly(oval, true, { fine: true, k: 2.6 });
+}
+
 /** A cartouche on a wall: an oval with a bar at the base and three glyph strokes inside. */
 function cartouche({ details }, { x, y, z, width, height }) {
   const cy = y + height / 2;
@@ -188,4 +282,5 @@ export function buildDetails(layers, S, L) {
   slab(layers, north, north.length, D.door.thickness, D.door.slab / 2, D.door.floorGap);
 
   for (const placement of cartouchePlacements(S, L)) cartouche(layers, placement);
+  inscription(layers, inscriptionPlacement(S, L));
 }
