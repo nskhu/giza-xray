@@ -1,6 +1,6 @@
 import { Vector3 } from 'three';
-import { centred, rect } from '../geometry/frames.js';
-import { tube, tubePath } from '../geometry/builders.js';
+import { centred, rect } from '../../geometry/frames.js';
+import { tube, tubePath } from '../../geometry/builders.js';
 
 const V = (x, y, z) => new Vector3(x, y, z);
 

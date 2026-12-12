@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { LAYERS } from '../src/config.js';
-import { buildPyramid } from '../src/model/index.js';
+import { LAYERS } from '../src/pyramids/khufu/layers.js';
+import { buildKhufu as buildPyramid } from '../src/pyramids/khufu/build.js';
 
 describe('assembled model', () => {
   const model = buildPyramid();

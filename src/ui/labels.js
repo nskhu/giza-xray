@@ -10,7 +10,7 @@ import { h } from './dom.js';
  * @param {{ id: string, name: string, pos: import('three').Vector3, dist: number, major?: boolean, layer: string }[]} pois
  * @param {(id: string) => void} onSelect called when a label is clicked
  * @param {(layerId: string) => boolean} [isLayerVisible] labels of hidden layers are not shown
- * @returns {{ setVisible: (visible: boolean) => void, update: (camera: import('three').Camera, width: number, height: number) => void }}
+ * @returns {{ setVisible: (visible: boolean) => void, destroy: () => void, update: (camera: import('three').Camera, width: number, height: number) => void }}
  */
 export function createLabels(container, pois, onSelect, isLayerVisible = () => true) {
   const ndc = new Vector3();
@@ -27,6 +27,10 @@ export function createLabels(container, pois, onSelect, isLayerVisible = () => t
   return {
     setVisible(visible) {
       container.hidden = !visible;
+    },
+    /** Remove every label, so the next pyramid starts with a clean overlay. */
+    destroy() {
+      for (const { el } of items) el.remove();
     },
     /** @param {import('three').Camera} camera */
     update(camera, width, height) {

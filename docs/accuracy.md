@@ -1,6 +1,6 @@
 # Accuracy notes
 
-Every figure lives in [`src/data/survey.js`](../src/data/survey.js) and is tagged `[M]` published
+Every figure lives in [`src/pyramids/khufu/survey.js`](../src/pyramids/khufu/survey.js) and is tagged `[M]` published
 measurement, `[D]` derived from other figures, or `[E]` estimate where sources disagree. Main sources:
 Wikipedia "Great Pyramid of Giza"; Petrie, _The Pyramids and Temples of Gizeh_ (1883); Gantenbrink and
 Djedi shaft reports; ScanPyramids publications.
@@ -52,3 +52,21 @@ Known weak points, where the model is an interpretation rather than a survey:
 | ScanPyramids Big Void and North Face Corridor | Detected by muon imaging and endoscopy (corridor 17 to 23 m up, 0.7 to 2 m behind the face); positions approximate |
 
 Not modelled: the bedrock knoll, casing stones, the satellite pyramids and temples.
+
+## Step Pyramid of Djoser
+
+The second model is much simpler, because far fewer interior dimensions are published online. Its figures are in
+[`src/pyramids/djoser/survey.js`](../src/pyramids/djoser/survey.js), tagged the same way. Sources: Wikipedia
+(citing Lehner, Verner and Lauer), odysseyadventures.ca and ancientegyptonline.co.uk. I could not reach Lauer,
+Firth and Quibell, or Verner themselves.
+
+| Detail         | What is known                                                                | What is estimated                                                           |
+| -------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| The six steps  | Six steps, 62.5 m high (some say 60 m), 121 m east-west by 109 m north-south | The height and set-back of each step; the faces are drawn upright           |
+| Central shaft  | About 7 m square and 28 m deep                                               | Its exact position, taken as the centre                                     |
+| Burial chamber | A granite vault at the foot of the shaft, closed by a plug of about 3.5 t    | Its size (about 3 by 1.7 by 1.7 m; sources disagree); the plug is not drawn |
+| Entrance       | A stair from the north, then a tunnel about 10 m down, about 1.2 m wide      | Its length, angle and exact join to the shaft                               |
+| Eastern shafts | Eleven shafts about 32 m deep, ending in galleries that run west             | Their section, position and spacing, and the gallery length                 |
+
+Left out because no size or position was found: the blue-tiled chambers, the South Tomb, the Great Pit, the
+roughly 6 km of other galleries and the enclosure wall.

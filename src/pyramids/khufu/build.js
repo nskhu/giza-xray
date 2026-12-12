@@ -1,6 +1,6 @@
-import { LAYERS } from '../config.js';
-import { Layer } from '../geometry/Layer.js';
-import { SURVEY } from '../data/survey.js';
+import { LAYERS } from './layers.js';
+import { Layer } from '../../geometry/Layer.js';
+import { SURVEY } from './survey.js';
 import { buildChambers } from './chambers.js';
 import { buildDetails } from './details.js';
 import { buildDiscoveries, buildWell } from './extras.js';
@@ -12,10 +12,10 @@ import { buildShafts } from './shafts.js';
 import { buildShell } from './shell.js';
 
 /**
- * Assemble the whole pyramid from the survey data.
+ * Assemble the Great Pyramid from its survey data.
  * @returns {{ layers: Layer[], materials: import('three/examples/jsm/lines/LineMaterial.js').LineMaterial[], pois: object[], layout: object, dispose: () => void }}
  */
-export function buildPyramid(survey = SURVEY) {
+export function buildKhufu(survey = SURVEY) {
   const layers = LAYERS.map((def) => new Layer(def));
   const byId = Object.fromEntries(layers.map((l) => [l.id, l]));
   const layout = computeLayout(survey);

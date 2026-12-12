@@ -1,23 +1,13 @@
-import { Vector3 } from 'three';
 import './styles/main.css';
 import { Flight } from './camera/flight.js';
-import { CAMERA, HOME_VIEW, LAYERS } from './config.js';
-import { buildPyramid } from './model/index.js';
+import { CAMERA } from './config.js';
+import { DEFAULT_PYRAMID, getPyramid, PYRAMIDS } from './pyramids/index.js';
 import { lodAt } from './render/lod.js';
 import { createStage } from './render/stage.js';
+import { parseRoute, routeUrl } from './route.js';
+import { mountPyramid } from './session.js';
 import { loadSettings, saveSettings } from './settings.js';
 import { h } from './ui/dom.js';
-import { createLabels } from './ui/labels.js';
-import { createPanel } from './ui/panel.js';
-
-/** Place id from the URL hash; a malformed escape sequence reads as "no place". */
-function readHash() {
-  try {
-    return decodeURIComponent(location.hash.slice(1));
-  } catch {
-    return '';
-  }
-}
 
 function webglAvailable() {
   try {
@@ -54,99 +44,57 @@ function main() {
   const autoRotate = settings.autoRotate && !reducedMotion;
 
   const stage = createStage(document.getElementById('stage'));
-  const model = buildPyramid();
-  for (const layer of model.layers) {
-    layer.group.visible = settings.layers[layer.id] !== false;
-    stage.scene.add(layer.group);
-  }
-  stage.registerLineMaterials(model.materials);
-
-  const home = {
-    target: new Vector3(...HOME_VIEW.target),
-    distance: HOME_VIEW.distance,
-    direction: new Vector3(...HOME_VIEW.direction).normalize(),
-  };
-  const places = new Map(model.pois.map((p) => [p.id, p]));
-
   const flight = new Flight(stage.camera, stage.controls, { duration: CAMERA.flightMs, reducedMotion });
-  stage.controls.autoRotate = autoRotate;
   stage.bloom.strength = settings.glow;
-  stage.camera.position.copy(home.target).addScaledVector(home.direction, home.distance);
-  stage.controls.target.copy(home.target);
 
   // Every setting change is saved and triggers a redraw (the scene is only drawn when something changed).
   const persist = () => {
     saveSettings(settings);
     stage.invalidate();
   };
-  let currentPlace = null;
 
-  function goto(id, { instant = false } = {}) {
-    const place = id ? places.get(id) : null;
-    if (id && !place) return;
-    currentPlace = id;
-    if (place) flight.to(place.pos, place.dist, undefined, { instant });
-    else flight.to(home.target, home.distance, home.direction, { instant });
-    panel.setCurrent(id);
-    history.replaceState(null, '', id ? `#${id}` : location.pathname + location.search);
+  const env = {
+    stage,
+    flight,
+    settings,
+    persist,
+    autoRotate,
+    panelRoot: document.getElementById('panel'),
+    labelsRoot: document.getElementById('labels'),
+    onSwitch: switchTo,
+  };
+  let session = null;
+
+  function show(pyramid, place) {
+    session?.dispose();
+    session = mountPyramid(env, pyramid, { place });
   }
 
-  const labels = createLabels(
-    document.getElementById('labels'),
-    model.pois,
-    goto,
-    (id) => settings.layers[id] !== false,
+  function switchTo(id) {
+    const pyramid = getPyramid(id);
+    if (pyramid === session.pyramid) return;
+    history.replaceState(null, '', routeUrl(location.pathname, location.search, pyramid.id, '', DEFAULT_PYRAMID.id));
+    show(pyramid, '');
+    document.getElementById('pyramid-select')?.focus(); // the old select is gone; keep the keyboard where it was
+  }
+
+  // Deep links: ?pyramid=djoser picks the pyramid, and #kings opens the scene already at that place.
+  const route = parseRoute(
+    location.search,
+    location.hash,
+    PYRAMIDS.map((p) => p.id),
+    DEFAULT_PYRAMID.id,
   );
-  labels.setVisible(settings.labels);
+  show(getPyramid(route.pyramid), route.place);
 
-  const panel = createPanel(document.getElementById('panel'), {
-    layers: LAYERS,
-    pois: model.pois,
-    settings: { ...settings, autoRotate },
-    on: {
-      layer(id, visible) {
-        settings.layers[id] = visible;
-        model.layers.find((l) => l.id === id).group.visible = visible;
-        persist();
-      },
-      goto,
-      glow(value) {
-        settings.glow = value;
-        persist();
-      },
-      weight(value) {
-        settings.weight = value;
-        persist();
-      },
-      autoRotate(on) {
-        settings.autoRotate = on;
-        stage.controls.autoRotate = on;
-        persist();
-      },
-      labels(on) {
-        settings.labels = on;
-        labels.setVisible(on);
-        persist();
-      },
-    },
-  });
-
-  // Deep link: #kings opens the scene already at the King's Chamber.
-  const initial = readHash();
-  if (places.has(initial)) goto(initial, { instant: true });
-  else panel.setCurrent(null);
-
-  addEventListener('hashchange', () => {
-    const id = readHash();
-    if (id !== (currentPlace ?? '') && (places.has(id) || id === '')) goto(id || null);
-  });
+  addEventListener('hashchange', () => session.followHash(parseRoute(location.search, location.hash, [], '').place));
 
   // Escape or Home returns to the overview, unless the key belongs to a focused control.
   addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' && e.key !== 'Home') return;
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
     if (e.target instanceof Element && e.target.closest('input, select, textarea')) return;
-    goto(null);
+    session.goto(null);
   });
 
   const distanceEl = document.getElementById('distance');
@@ -155,12 +103,12 @@ function main() {
       flight.update(now);
       const distance = stage.distance;
       const lod = lodAt(distance);
-      for (const layer of model.layers) layer.applyLod(lod, settings.weight);
+      session.applyLod(lod);
       stage.bloom.strength = settings.glow * lod.glow;
       distanceEl.textContent = distance < 10 ? distance.toFixed(1) : String(Math.round(distance));
     },
     // Runs after the camera has moved this frame so labels never lag the scene.
-    () => labels.update(stage.camera, stage.size.width, stage.size.height),
+    () => session.updateLabels(),
   );
 }
 

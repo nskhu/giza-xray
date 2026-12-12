@@ -1,4 +1,4 @@
-import { BLOOM, LAYERS, SLIDERS, STORAGE_KEY } from './config.js';
+import { BLOOM, SLIDERS, STORAGE_KEY } from './config.js';
 
 const clamp = (value, { min, max }) => Math.min(max, Math.max(min, value));
 
@@ -16,8 +16,35 @@ const defaults = () => ({
   weight: 1,
   autoRotate: false,
   labels: true,
-  layers: Object.fromEntries(LAYERS.map((l) => [l.id, true])),
+  layers: {}, // per pyramid: { [pyramidId]: { [layerId]: visible } }
 });
+
+const booleans = (map) =>
+  Object.fromEntries(Object.entries(map ?? {}).filter(([, value]) => typeof value === 'boolean'));
+
+/** Layer toggles are stored per pyramid. The older flat map (layer id to boolean) belonged to Khufu. */
+function readLayers(raw) {
+  if (!raw || typeof raw !== 'object') return {};
+  if (Object.values(raw).some((value) => typeof value === 'boolean')) return { khufu: booleans(raw) };
+  return Object.fromEntries(
+    Object.entries(raw)
+      .filter(([, map]) => map && typeof map === 'object')
+      .map(([id, map]) => [id, booleans(map)]),
+  );
+}
+
+/**
+ * The visibility of every layer of a pyramid: saved choices, everything else on. The returned map is the one
+ * kept in the settings, so changing it changes what gets saved.
+ * @param {{ layers: Record<string, Record<string, boolean>> }} settings
+ * @param {{ id: string, layers: readonly { id: string }[] }} pyramid
+ */
+export function layerVisibility(settings, pyramid) {
+  const saved = settings.layers[pyramid.id] ?? {};
+  const visible = Object.fromEntries(pyramid.layers.map((l) => [l.id, saved[l.id] !== false]));
+  settings.layers[pyramid.id] = visible;
+  return visible;
+}
 
 /** Load persisted settings, falling back to defaults on any problem. */
 export function loadSettings(storage = store()) {
@@ -30,9 +57,7 @@ export function loadSettings(storage = store()) {
       weight: Number.isFinite(saved.weight) ? clamp(saved.weight, SLIDERS.weight) : base.weight,
       autoRotate: saved.autoRotate === true,
       labels: saved.labels !== false,
-      layers: Object.fromEntries(
-        LAYERS.map((l) => [l.id, saved.layers?.[l.id] === undefined ? true : saved.layers[l.id] === true]),
-      ),
+      layers: readLayers(saved.layers),
     };
   } catch {
     return base;

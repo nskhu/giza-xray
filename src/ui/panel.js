@@ -7,10 +7,13 @@ import { h } from './dom.js';
  *
  * @param {HTMLElement} root
  * @param {{
+ *   pyramid: { id: string, name: string, subtitle: string },
+ *   pyramids: { id: string, name: string }[],
  *   layers: { id: string, name: string, color: string }[],
  *   pois: { id: string, name: string }[],
  *   settings: ReturnType<typeof import('../settings.js').loadSettings>,
  *   on: {
+ *     pyramid: (id: string) => void,
  *     layer: (id: string, visible: boolean) => void,
  *     goto: (id: string | null) => void,
  *     glow: (value: number) => void,
@@ -20,7 +23,7 @@ import { h } from './dom.js';
  *   },
  * }} options
  */
-export function createPanel(root, { layers, pois, settings, on }) {
+export function createPanel(root, { pyramid, pyramids, layers, pois, settings, on }) {
   const toggle = (label, checked, onChange, color = 'var(--accent)') =>
     h(
       'label',
@@ -60,6 +63,12 @@ export function createPanel(root, { layers, pois, settings, on }) {
         toggle(l.name, settings.layers[l.id] !== false, (v) => on.layer(l.id, v), l.color),
       ),
     ),
+  );
+
+  const picker = h(
+    'select',
+    { id: 'pyramid-select', class: 'picker', 'aria-label': 'Pyramid', onchange: (e) => on.pyramid(e.target.value) },
+    pyramids.map((q) => h('option', { value: q.id, selected: q.id === pyramid.id }, q.name)),
   );
 
   const placeList = h(
@@ -106,8 +115,8 @@ export function createPanel(root, { layers, pois, settings, on }) {
     h(
       'header',
       {},
-      h('h1', {}, 'Great Pyramid'),
-      h('p', { class: 'sub' }, 'X-ray cutaway / Khufu / Giza'),
+      h('h1', {}, pyramid.name),
+      h('p', { class: 'sub' }, pyramid.subtitle),
       h(
         'a',
         { class: 'source', href: 'https://github.com/nskhu/giza-xray', target: '_blank', rel: 'noopener noreferrer' },
@@ -115,7 +124,14 @@ export function createPanel(root, { layers, pois, settings, on }) {
       ),
       collapse,
     ),
-    h('div', { id: 'panel-body', class: 'body' }, section('Layers', layerList), section('Go to', placeList), display),
+    h(
+      'div',
+      { id: 'panel-body', class: 'body' },
+      pyramids.length > 1 && section('Pyramid', picker),
+      section('Layers', layerList),
+      section('Go to', placeList),
+      display,
+    ),
   );
 
   if (matchMedia('(max-width: 640px)').matches) {
@@ -124,6 +140,11 @@ export function createPanel(root, { layers, pois, settings, on }) {
   }
 
   return {
+    /** Empty the panel, so the next pyramid can build its own. */
+    destroy() {
+      root.replaceChildren();
+      root.classList.remove('collapsed');
+    },
     /** Mark the current place in the list (null for overview). */
     setCurrent(id) {
       for (const b of root.querySelectorAll('.place')) {

@@ -1,4 +1,4 @@
-import { createRng } from '../geometry/rng.js';
+import { createRng } from '../../geometry/rng.js';
 
 /**
  * Heights (metres above base) of the top of each masonry course.

@@ -1,20 +1,6 @@
 // Central place for tunable constants so behaviour can be adjusted without
 // touching the rendering or UI code.
 
-/** Layer definitions: order here is the order shown in the panel. */
-export const LAYERS = Object.freeze([
-  { id: 'shell', name: 'Pyramid shell', color: '#7fb4ff' },
-  { id: 'courses', name: 'Masonry courses', color: '#4d86c9' },
-  { id: 'passages', name: 'Passages', color: '#ffc864' },
-  { id: 'chambers', name: 'Chambers', color: '#4df0ff' },
-  { id: 'relieving', name: 'Relieving chambers', color: '#b794ff' },
-  { id: 'shafts', name: 'Air shafts', color: '#ff5fcf' },
-  { id: 'details', name: 'Fittings and marks', color: '#ff6a4d' },
-  { id: 'well', name: 'Well shaft', color: '#ff8a3d' },
-  { id: 'discoveries', name: 'ScanPyramids detections', color: '#8cff9e' },
-  { id: 'bedrock', name: 'Bedrock and grid', color: '#2fb7c4' },
-]);
-
 /** Fat-line widths in CSS pixels. */
 export const LINE_WIDTH = Object.freeze({ main: 1.3, fine: 0.85 });
 
@@ -38,12 +24,6 @@ export const CAMERA = Object.freeze({
   maxDistance: 1400,
   autoRotateSpeed: 0.6,
   flightMs: 1700,
-});
-
-export const HOME_VIEW = Object.freeze({
-  target: [0, 40, 0],
-  distance: 520,
-  direction: [0.62, 0.32, -0.72],
 });
 
 /** Ranges of the display sliders; stored values are clamped to these. */

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { Vector3 } from 'three';
-import { SURVEY } from '../src/data/survey.js';
+import { SURVEY } from '../src/pyramids/khufu/survey.js';
 import { shaftToShell } from '../src/geometry/builders.js';
-import { courseHeights } from '../src/model/courses.js';
-import { computeLayout } from '../src/model/layout.js';
-import { wellRoute } from '../src/model/extras.js';
-import { shaftRoutes } from '../src/model/shafts.js';
+import { courseHeights } from '../src/pyramids/khufu/courses.js';
+import { computeLayout } from '../src/pyramids/khufu/layout.js';
+import { wellRoute } from '../src/pyramids/khufu/extras.js';
+import { shaftRoutes } from '../src/pyramids/khufu/shafts.js';
 
 const L = computeLayout(SURVEY);
 const insideShell = (p, slack = 0.01) => {

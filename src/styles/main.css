@@ -349,3 +349,17 @@ h2 {
     transition: none;
   }
 }
+
+.picker {
+  width: 100%;
+  padding: 7px 8px;
+  color: var(--text);
+  background: rgba(8, 14, 20, 0.8);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: inherit;
+}
+.picker:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}

@@ -1,7 +1,7 @@
 import { Vector3 } from 'three';
-import { corbelProfile, rect } from '../geometry/frames.js';
-import { box, runFrame, tube, wallCourses } from '../geometry/builders.js';
-import { createRng } from '../geometry/rng.js';
+import { corbelProfile, rect } from '../../geometry/frames.js';
+import { box, runFrame, tube, wallCourses } from '../../geometry/builders.js';
+import { createRng } from '../../geometry/rng.js';
 
 const V = (x, y, z) => new Vector3(x, y, z);
 

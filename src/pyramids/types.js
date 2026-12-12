@@ -1,0 +1,23 @@
+/**
+ * What the viewer needs from a pyramid. A module describes one pyramid; the viewer owns the renderer, camera,
+ * labels and controls and only asks a module to build and dispose its model.
+ *
+ * @typedef {{ id: string, name: string, color: string }} LayerDef
+ *
+ * @typedef {{
+ *   layers: import('../geometry/Layer.js').Layer[],
+ *   materials: import('three/examples/jsm/lines/LineMaterial.js').LineMaterial[],
+ *   pois: { id: string, name: string, pos: import('three').Vector3, dist: number, major?: boolean, layer: string }[],
+ *   dispose: () => void,
+ * }} PyramidModel
+ *
+ * @typedef {{
+ *   id: string,
+ *   name: string,
+ *   subtitle: string,
+ *   layers: readonly LayerDef[],
+ *   home: { target: readonly number[], distance: number, direction: readonly number[] },
+ *   build: () => PyramidModel,
+ * }} PyramidModule
+ */
+export {};

@@ -1,7 +1,7 @@
 import { Vector3 } from 'three';
-import { centred } from '../geometry/frames.js';
-import { runFrame, tube } from '../geometry/builders.js';
-import { createRng } from '../geometry/rng.js';
+import { centred } from '../../geometry/frames.js';
+import { runFrame, tube } from '../../geometry/builders.js';
+import { createRng } from '../../geometry/rng.js';
 import { shaftRoutes } from './shafts.js';
 
 const V = (x, y, z) => new Vector3(x, y, z);

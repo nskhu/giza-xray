@@ -100,6 +100,10 @@ export function createStage(container) {
     }
   }
 
+  function unregisterLineMaterials(materials) {
+    for (const m of materials) lineMaterials.delete(m);
+  }
+
   function dispose() {
     cancelAnimationFrame(frameId);
     observer.disconnect();
@@ -119,6 +123,7 @@ export function createStage(container) {
     start,
     invalidate,
     registerLineMaterials,
+    unregisterLineMaterials,
     dispose,
     get distance() {
       return camera.position.distanceTo(controls.target);

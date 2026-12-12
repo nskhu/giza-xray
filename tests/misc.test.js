@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { BLOOM, LAYERS, LOD, STORAGE_KEY } from '../src/config.js';
+import { BLOOM, LOD, STORAGE_KEY } from '../src/config.js';
+import { khufu } from '../src/pyramids/khufu/index.js';
 import { corbelProfile, frame } from '../src/geometry/frames.js';
-import { SURVEY } from '../src/data/survey.js';
+import { SURVEY } from '../src/pyramids/khufu/survey.js';
 import { createRng } from '../src/geometry/rng.js';
-import { cartouchePlacements, doorSpec, inscriptionPlacement } from '../src/model/details.js';
-import { computeLayout } from '../src/model/layout.js';
+import { cartouchePlacements, doorSpec, inscriptionPlacement } from '../src/pyramids/khufu/details.js';
+import { computeLayout } from '../src/pyramids/khufu/layout.js';
 import { lodAt, smoothstep } from '../src/render/lod.js';
-import { loadSettings, saveSettings } from '../src/settings.js';
+import { layerVisibility, loadSettings, saveSettings } from '../src/settings.js';
 import { Vector3 } from 'three';
 
 const memoryStorage = (initial) => {
@@ -19,7 +20,7 @@ describe('settings', () => {
     for (const raw of [undefined, '{not json', 'null', '42']) {
       const s = loadSettings(memoryStorage(raw));
       expect(s.glow).toBe(BLOOM.strength);
-      expect(Object.keys(s.layers)).toEqual(LAYERS.map((l) => l.id));
+      expect(Object.keys(layerVisibility(s, khufu))).toEqual(khufu.layers.map((l) => l.id));
       expect(s.labels).toBe(true);
     }
   });
@@ -28,11 +29,11 @@ describe('settings', () => {
     const storage = memoryStorage();
     const s = loadSettings(storage);
     s.glow = 1.2;
-    s.layers.shafts = false;
+    layerVisibility(s, khufu).shafts = false;
     saveSettings(s, storage);
     const again = loadSettings(storage);
     expect(again.glow).toBe(1.2);
-    expect(again.layers.shafts).toBe(false);
+    expect(layerVisibility(again, khufu).shafts).toBe(false);
     expect(loadSettings(memoryStorage(JSON.stringify({ glow: 'loud', layers: { bogus: 1 } }))).glow).toBe(
       BLOOM.strength,
     );
