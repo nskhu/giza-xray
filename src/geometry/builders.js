@@ -1,4 +1,4 @@
-import { V, frame } from './frames.js';
+import { V, frame, squareRing } from './frames.js';
 import { createRng } from './rng.js';
 
 /**
@@ -115,4 +115,35 @@ export function shaftToShell(start, dir, { halfBase, height }) {
     }
   }
   return start.clone().addScaledVector(dir, Number.isFinite(exit) ? exit : 2000);
+}
+
+/**
+ * A room whose walls step inwards course by course on all four sides, like the corbelled chambers of the Bent
+ * Pyramid. Each course is a short vertical wall, then the next one starts a little further in. Returns the half
+ * sizes at a height, so passages can be placed on the sloping walls.
+ *
+ * @param {import('./Layer.js').Layer} layer
+ * @param {{ x: number, z: number, floor: number, ew: number, ns: number, height: number, courses: number,
+ *   top: number, k?: number }} room centre, floor level, floor size, height, number of courses and the width of the
+ *   top as a fraction of the floor
+ * @returns {(y: number) => { halfX: number, halfZ: number }}
+ */
+export function corbelledRoom(layer, { x, z, floor, ew, ns, height, courses, top, k = 1 }) {
+  const shrink = (t) => 1 - (1 - top) * t;
+  const sizeAt = (i) => ({ halfX: (ew / 2) * shrink(i / courses), halfZ: (ns / 2) * shrink(i / courses) });
+  const ring = (i, size, y) => squareRing(size.halfX, size.halfZ, y).map((p) => p.add(V(x, 0, z)));
+
+  for (let i = 0; i < courses; i++) {
+    const size = sizeAt(i);
+    const y0 = floor + (height * i) / courses;
+    const y1 = floor + (height * (i + 1)) / courses;
+    const edge = i === 0 || i === courses - 1;
+    const opts = edge ? { k } : { fine: true, k: k * 0.7 };
+    const low = ring(i, size, y0);
+    const high = ring(i, size, y1);
+    layer.poly(low, true, opts);
+    low.forEach((p, c) => layer.seg(p, high[c], opts));
+    layer.poly(ring(i + 1, sizeAt(i + 1), y1), true, opts); // the step: the next course starts further in
+  }
+  return (y) => sizeAt(Math.min(courses, Math.max(0, ((y - floor) / height) * courses)));
 }

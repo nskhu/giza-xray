@@ -86,3 +86,35 @@ Left out because no position was found, although some sizes are published:
 - **Galleries and rooms:** the blue-tiled rooms (sizes not found), the Great Pit, the serdab (about 16 to 17 degrees
   inward tilt, no size) and the roughly 6 km of galleries (5.5 to 6 km depending on the source).
 - **Earlier four-step stage (P1):** 85.5 by 77 m and 42 m high, but its step sizes are not known.
+
+## Bent Pyramid
+
+The third model is a small bonus, with far fewer published interior figures than the Great Pyramid. Its figures are
+in [`src/pyramids/bent/survey.js`](../src/pyramids/bent/survey.js), tagged the same way. Sources: the French,
+English and German Wikipedia. The French one cites Maragioglio and Rinaldi (1964) and Dormion and Verd'hurt (2016)
+page by page, and its figures agree with each other, so they are used where sources differ. Fakhry, Stadelmann,
+Perring and Petrie could not be read online, and no plan with coordinates was found.
+
+| Detail             | What is known                                                                                                                        | What is estimated                                                                                                                                                                                                                                                         |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Outer form         | Base 188.6 m, height 105.07 m, bend at 49.07 m, lower slope 54 degrees 34 minutes, upper slope 43 degrees 21 minutes                 | Nothing: the upper slope is derived from the bend and the apex, and the test checks it against the quoted one                                                                                                                                                             |
+| Casing courses     | Fine limestone casing, largely intact; its blocks lean inward 6 to 13 degrees                                                        | The block height (0.7 m) is a drawing choice; the lean is not drawn                                                                                                                                                                                                       |
+| North entrance     | 11.80 m up the north face, centred; passage 1.10 m wide and 1.05 m high; 12.6 m at 28 degrees 22 minutes, then 26 degrees 20 minutes | Its length: the second leg ends where the floor reaches the published 22.40 m depth, giving about 76 m (sources say 74 to 78.6 m)                                                                                                                                         |
+| Vestibule, chamber | Vestibule 5.4 m long and 12.6 m high; chamber 4.96 by 6.30 m, vault 17.3 m high, floor 6.75 m above the passage floor                | The chamber is centred under the apex, the vestibule sits against it, and the number of corbel courses (15) is a guess; the width of 6.30 m is from one source (another says 4.30 m)                                                                                      |
+| West entrance      | 33.22 m up the west face; descending passage 67.66 m (30 degrees 09 minutes, then 24 degrees 17 minutes), then about 20 m level      | Its section (taken as the north one), that it is centred on the face, and where the two portcullis slabs stand and how big they are                                                                                                                                       |
+| Portcullis blocks  | Two slabs slid down ramps; the first came down, the second never did and stays up, held by a cedar beam                              | Sizes and places along the gallery; the ramps themselves are not drawn                                                                                                                                                                                                    |
+| Pit                | A pit 1.28 m deep at the foot of the descent                                                                                         | Its length (1.5 m)                                                                                                                                                                                                                                                        |
+| Upper chamber      | 7.97 by 5.26 m, vault 16.5 m high (one 2020 survey is said to give about 14 m)                                                       | Where it stands and which way it runs: drawn with its west wall at the end of the gallery, long side north-south; its floor is the gallery level (about 3.4 m above ground), which lands about 19 m above the lower chamber, near the roughly 60 ft that one source gives |
+| Connecting passage | 0.74 by 0.92 m, cut later, from between the portcullises to high in the lower chamber's vault (12.6 m up)                            | Its length and angle: drawn as a short straight run to the south wall                                                                                                                                                                                                     |
+| Satellite pyramid  | 52.8 m base, 26 m high; about 55 m south of the pyramid (the German Wikipedia disagrees: 53 m, 32 m, east entrance)                  | The 55 m is taken as the gap between the two faces; its entrance and inside are not drawn                                                                                                                                                                                 |
+
+The derived floor levels (22.40 m below ground for the passage, about 15.65 m below ground for the chamber, about 3.4 m
+above ground for the upper chamber) come from the figures above, not from a published section.
+
+Left out because no size or position was found:
+
+- **Chimney and relieving vaults:** a shaft above the lower chamber and a small vault above it are mentioned
+  (8.90 m high), but sources disagree on whether it is on the axis.
+- **Niches, cedar beams and the cracks** covered with gypsum inside the chambers.
+- **Earlier building phases:** the planned steeper form (about 58 degrees, 157 m base) and the displaced early faces.
+- **Surroundings:** the enclosure wall, the causeway of about 704 m and the valley temple.

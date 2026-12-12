@@ -4,8 +4,8 @@
 
 An interactive X-ray cutaway of the Great Pyramid of Giza. The whole structure is see-through, so the
 passages, chambers and air shafts show up as glowing lines inside it. Zoom from the full pyramid down
-to individual stone blocks. A second model, the Step Pyramid of Djoser at Saqqara, can be picked in the
-panel or opened with `?pyramid=djoser`.
+to individual stone blocks. Two smaller models, the Step Pyramid of Djoser at Saqqara and the Bent
+Pyramid at Dahshur, can be picked in the panel or opened with `?pyramid=djoser` or `?pyramid=bent`.
 
 **[Live demo](https://nskhu.github.io/giza-xray/)**
 
@@ -32,7 +32,7 @@ Built with three.js and Vite. The model is generated from measured figures, not 
 
 ```
 src/pyramids/ one folder per pyramid: its survey figures, each tagged with its source and
-              confidence, and the code that turns them into geometry (khufu, djoser)
+              confidence, and the code that turns them into geometry (khufu, djoser, bent)
 src/session.js shows one pyramid on the shared stage, and removes it again on switching
 src/geometry/ line primitives (tubes, boxes, wall courses)
 src/render/   renderer, glow and level of detail

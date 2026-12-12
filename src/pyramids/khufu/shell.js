@@ -1,8 +1,8 @@
-import { V } from '../../geometry/frames.js';
-import { BufferGeometry, DoubleSide, Float32BufferAttribute, Mesh, MeshBasicMaterial, AdditiveBlending } from 'three';
+import { V, squareRing } from '../../geometry/frames.js';
+import { faceColor, translucentFaces } from '../../geometry/faces.js';
 import { courseHeights } from './courses.js';
 
-const ring = (half, y) => [V(-half, y, -half), V(half, y, -half), V(half, y, half), V(-half, y, half)];
+const ring = (half, y) => squareRing(half, half, y);
 
 /** Outer form: arrises, base, translucent faces and masonry courses. */
 export function buildShell({ shell, courses }, S) {
@@ -18,32 +18,15 @@ export function buildShell({ shell, courses }, S) {
   shell.poly(ring(half(heightToday), heightToday), true, { k: 1.1, fine: true });
 
   // Faint translucent faces, brighter near the base.
-  const positions = [];
-  const colors = [];
-  const low = [0.01, 0.022, 0.04];
-  const high = [0.002, 0.004, 0.008];
-  for (let i = 0; i < 4; i++) {
-    const a = corners[i];
-    const b = corners[(i + 1) % 4];
-    positions.push(a.x, a.y, a.z, b.x, b.y, b.z, apex.x, apex.y, apex.z);
-    colors.push(...low, ...low, ...high);
-  }
-  const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
-  geometry.setAttribute('color', new Float32BufferAttribute(colors, 3));
-  const faces = new Mesh(
-    geometry,
-    new MeshBasicMaterial({
-      vertexColors: true,
-      transparent: true,
-      depthTest: false,
-      depthWrite: false,
-      side: DoubleSide,
-      blending: AdditiveBlending,
-    }),
+  const [low, high] = [faceColor(0), faceColor(1)];
+  translucentFaces(
+    shell,
+    corners.map((a, i) => [
+      { p: a, c: low },
+      { p: corners[(i + 1) % 4], c: low },
+      { p: apex, c: high },
+    ]),
   );
-  faces.renderOrder = -1;
-  shell.group.add(faces);
 
   // Masonry courses: every fifth is part of the overview, the rest are close-up detail.
   const heights = courseHeights({

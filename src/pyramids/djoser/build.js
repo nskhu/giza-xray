@@ -1,6 +1,7 @@
 import { Layer } from '../../geometry/Layer.js';
 import { box, tube } from '../../geometry/builders.js';
-import { V, centred } from '../../geometry/frames.js';
+import { evenLevels } from '../../geometry/courses.js';
+import { V, centred, squareRing } from '../../geometry/frames.js';
 import { plateauGrid } from '../../geometry/ground.js';
 import { computePhases, computePlug, computeTiers, computeUnderground } from './layout.js';
 import { LAYERS } from './layers.js';
@@ -16,18 +17,8 @@ function buildShell({ shell }, tiers) {
 /** One course line per block height on every face of every step. */
 function buildCourses({ courses }, tiers, courseHeight) {
   for (const t of tiers) {
-    const count = Math.max(1, Math.round((t.y1 - t.y0) / courseHeight));
-    const h = (t.y1 - t.y0) / count;
-    for (let c = 1; c < count; c++) {
-      const y = t.y0 + c * h;
-      courses.poly(
-        [V(-t.halfX, y, -t.halfZ), V(t.halfX, y, -t.halfZ), V(t.halfX, y, t.halfZ), V(-t.halfX, y, t.halfZ)],
-        true,
-        {
-          fine: true,
-          k: 0.5,
-        },
-      );
+    for (const y of evenLevels(t.y0, t.y1, courseHeight)) {
+      courses.poly(squareRing(t.halfX, t.halfZ, y), true, { fine: true, k: 0.5 });
     }
   }
 }
