@@ -102,13 +102,19 @@ function main() {
   });
 
   const distanceEl = document.getElementById('distance');
+  // What the last frame was drawn for: while none of it changes, an idle page does no work and no DOM writes.
+  let drawn = { session: null, distance: NaN, weight: NaN, glow: NaN };
   stage.start(
     (now) => {
       flight.update(now);
       const distance = stage.distance;
+      const { weight, glow } = settings;
+      if (drawn.session === session && drawn.distance === distance && drawn.weight === weight && drawn.glow === glow)
+        return;
+      drawn = { session, distance, weight, glow };
       const lod = lodAt(distance);
       session?.applyLod(lod);
-      stage.bloom.strength = settings.glow * lod.glow;
+      stage.bloom.strength = glow * lod.glow;
       distanceEl.textContent = distance < 10 ? distance.toFixed(1) : String(Math.round(distance));
     },
     // Runs after the camera has moved this frame so labels never lag the scene.

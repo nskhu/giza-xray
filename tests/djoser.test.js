@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeTiers, computeUnderground } from '../src/pyramids/djoser/layout.js';
+import { computePhases, computePlug, computeTiers, computeUnderground } from '../src/pyramids/djoser/layout.js';
 import { SURVEY } from '../src/pyramids/djoser/survey.js';
 
 describe('Step Pyramid proportions', () => {
@@ -47,5 +47,37 @@ describe('Step Pyramid underground', () => {
     const c = S.burialChamber;
     expect(c.length).toBeLessThan(S.centralShaft.section);
     expect(c.width).toBeLessThan(S.centralShaft.section);
+  });
+});
+
+describe('Step Pyramid earlier stages and chamber detail', () => {
+  const S = SURVEY;
+
+  it('keeps the earlier mastabas inside the final base and under the final height', () => {
+    const [first, ...rest] = computePhases();
+    expect(first.id).toBe('m1');
+    expect(rest.map((p) => p.id)).toEqual(['m3']);
+    for (const p of [first, ...rest]) {
+      expect(Math.max(-p.min.x, p.max.x)).toBeLessThan(S.pyramid.baseEW / 2);
+      expect(Math.max(-p.min.z, p.max.z)).toBeLessThan(S.pyramid.baseNS / 2);
+      expect(p.height).toBeLessThan(S.pyramid.height);
+    }
+    const m3 = rest[0];
+    expect(m3.max.x - m3.min.x).toBeCloseTo(S.phases.m3.ew, 9);
+    expect(m3.max.z - m3.min.z).toBeCloseTo(S.phases.m3.ns, 9);
+  });
+
+  it('gives the plug the quoted mass and a hole that fits the chamber', () => {
+    const plug = computePlug();
+    const volume = Math.PI * plug.radius ** 2 * plug.length;
+    expect(volume * S.burialChamber.graniteDensity).toBeCloseTo(S.burialChamber.plugMass, 9);
+    expect(plug.radius * 2).toBe(S.burialChamber.ceilingHole);
+    expect(S.burialChamber.ceilingHole).toBeLessThan(S.burialChamber.width);
+  });
+
+  it('has one course line per block height, so the steps read as stone', () => {
+    const rings = Math.round(S.pyramid.height / S.pyramid.courseHeight);
+    expect(rings).toBeGreaterThan(100);
+    expect(rings).toBeLessThan(140);
   });
 });

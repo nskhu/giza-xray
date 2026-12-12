@@ -56,17 +56,33 @@ Not modelled: the bedrock knoll, casing stones, the satellite pyramids and templ
 ## Step Pyramid of Djoser
 
 The second model is much simpler, because far fewer interior dimensions are published online. Its figures are in
-[`src/pyramids/djoser/survey.js`](../src/pyramids/djoser/survey.js), tagged the same way. Sources: Wikipedia
-(citing Lehner, Verner and Lauer), odysseyadventures.ca and ancientegyptonline.co.uk. I could not reach Lauer,
-Firth and Quibell, or Verner themselves.
+[`src/pyramids/djoser/survey.js`](../src/pyramids/djoser/survey.js), tagged the same way. Sources: English and
+German Wikipedia (citing Lauer, Verner, Lehner and Edwards), the Egyptian Ministry of Tourism and Antiquities
+(Southern Tomb page), odysseyadventures.ca and ancientegyptonline.co.uk. I could not reach Lauer, Firth and
+Quibell, or Verner themselves, and no source I could read gives the height or set-back of each step.
 
-| Detail         | What is known                                                                | What is estimated                                                                                                                           |
-| -------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| The six steps  | Six steps, 62.5 m high (some say 60 m), 121 m east-west by 109 m north-south | The height and set-back of each step; the faces are drawn upright                                                                           |
-| Central shaft  | About 7 m square and 28 m deep                                               | Its exact position, taken as the centre                                                                                                     |
-| Burial chamber | A granite vault at the foot of the shaft, closed by a plug of about 3.5 t    | Its size (about 3 by 1.7 by 1.7 m; sources disagree); the plug is not drawn                                                                 |
-| Entrance       | A stair from the north, then a tunnel                                        | How deep it goes (about 10 m) and how wide it is (about 1.2 m), from one non-academic source; its length, angle and exact join to the shaft |
-| Eastern shafts | Eleven shafts about 32 m deep, ending in galleries that run west             | Their section, position and spacing, and the gallery length                                                                                 |
+| Detail          | What is known                                                                                         | What is estimated                                                                                                                  |
+| --------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| The six steps   | Six steps, 62.5 m high (some say 60 m), 121 m east-west by 109 m north-south                          | The height and set-back of each step; the faces are drawn upright                                                                  |
+| Masonry courses | The blocks of the final phase are 0.50 to 0.52 m high; their courses tilt about 17 degrees inward     | Only the horizontal course lines are drawn (one per 0.52 m, spaced evenly in each step); the inward tilt and block lengths are not |
+| Earlier stages  | First mastaba 63 m square and 8.4 m high (8 m in one source); third stage 79.5 by 71.5 m and 8 m high | Where they stood: M1 is centred on the shaft, and M3 is M2 (71.5 m square) stretched eastward. The second stage has no height      |
+| Central shaft   | About 7 m square and 28 m deep                                                                        | Its exact position, taken as the centre                                                                                            |
+| Burial chamber  | A vault of four granite courses at the foot of the shaft, a ceiling hole about 1 m across             | Its size (about 3 by 1.7 by 1.7 m; no source gives it); the course joints are spaced evenly                                        |
+| Roof plug       | One block of about 3.5 tonnes                                                                         | Its length (1.65 m) is derived from the mass, the 1 m hole and a typical granite density of 2.7 t/m3; it is drawn as a cylinder    |
+| Entrance        | A stair from the north, then a tunnel                                                                 | How deep it goes (about 10 m) and how wide it is (about 1.2 m), from one non-academic source; its length, angle and exact join     |
+| Eastern shafts  | Eleven shafts, 30 to 33 m deep (sources differ; 32 m is drawn), ending in galleries that run west     | Their section, position and spacing, and the gallery length                                                                        |
 
-Left out because no size or position was found: the blue-tiled chambers, the South Tomb, the Great Pit, the
-roughly 6 km of other galleries and the enclosure wall.
+A note on the burial chamber: the figure of 1.6 m, which turns up for it online, is the crypt of the Southern Tomb
+(1.6 m square, 1.3 m high), so it is not used here.
+
+Left out because no position was found, although some sizes are published:
+
+- **Southern Tomb:** shaft 7.5 m square and about 31 m deep (Ministry of Tourism and Antiquities), with a granite
+  sarcophagus of 16 blocks. It lies at the south-west of the enclosure, but where the pyramid stands inside the
+  enclosure is not given.
+- **Enclosure wall:** about 544 by 277 m, 10.5 m high and about 1,645 m long, with 14 false doors and one real
+  entrance, and 1,680 niches.
+- **Great trench:** 750 m long and 40 m wide, excavated to only about 5 m.
+- **Galleries and rooms:** the blue-tiled rooms (sizes not found), the Great Pit, the serdab (about 16 to 17 degrees
+  inward tilt, no size) and the roughly 6 km of galleries (5.5 to 6 km depending on the source).
+- **Earlier four-step stage (P1):** 85.5 by 77 m and 42 m high, but its step sizes are not known.

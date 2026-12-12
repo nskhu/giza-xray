@@ -2,7 +2,7 @@ import { Layer } from '../../geometry/Layer.js';
 import { box, tube } from '../../geometry/builders.js';
 import { V, centred } from '../../geometry/frames.js';
 import { plateauGrid } from '../../geometry/ground.js';
-import { computeTiers, computeUnderground } from './layout.js';
+import { computePhases, computePlug, computeTiers, computeUnderground } from './layout.js';
 import { LAYERS } from './layers.js';
 import { SURVEY } from './survey.js';
 
@@ -11,6 +11,40 @@ const GROUND = { radius: 170, cell: 17, depth: 50 };
 
 function buildShell({ shell }, tiers) {
   for (const t of tiers) box(shell, V(-t.halfX, t.y0, -t.halfZ), V(t.halfX, t.y1, t.halfZ), { k: 1.2 });
+}
+
+/** One course line per block height on every face of every step. */
+function buildCourses({ courses }, tiers, courseHeight) {
+  for (const t of tiers) {
+    const count = Math.max(1, Math.round((t.y1 - t.y0) / courseHeight));
+    const h = (t.y1 - t.y0) / count;
+    for (let c = 1; c < count; c++) {
+      const y = t.y0 + c * h;
+      courses.poly(
+        [V(-t.halfX, y, -t.halfZ), V(t.halfX, y, -t.halfZ), V(t.halfX, y, t.halfZ), V(-t.halfX, y, t.halfZ)],
+        true,
+        {
+          fine: true,
+          k: 0.5,
+        },
+      );
+    }
+  }
+}
+
+function buildPhases({ phases }, S) {
+  for (const p of computePhases(S)) {
+    box(phases, V(p.min.x, 0, p.min.z), V(p.max.x, p.height, p.max.z), { k: 1.1 });
+  }
+}
+
+/** A circle in the horizontal plane, as a closed polyline. */
+function circle(layer, centre, radius, opts, segments = 20) {
+  const points = Array.from({ length: segments }, (_, i) => {
+    const a = (i / segments) * Math.PI * 2;
+    return V(centre.x + radius * Math.cos(a), centre.y, centre.z + radius * Math.sin(a));
+  });
+  layer.poly(points, true, opts);
 }
 
 function buildShaftAndEntrance({ passages, chambers }, S, U) {
@@ -25,7 +59,41 @@ function buildShaftAndEntrance({ passages, chambers }, S, U) {
   tube(passages, at(U.stairFoot), at(U.tunnelEnd), profile, { ring: 4, k: 1.4 });
 
   const c = S.burialChamber;
-  box(chambers, V(-c.length / 2, -depth, -c.width / 2), V(c.length / 2, -depth + c.height, c.width / 2), { k: 2.2 });
+  const floor = -depth;
+  const roof = floor + c.height;
+  box(chambers, V(-c.length / 2, floor, -c.width / 2), V(c.length / 2, roof, c.width / 2), { k: 2.2 });
+
+  // The vault is four granite courses: draw the three joints between them.
+  for (let i = 1; i < c.courses; i++) {
+    const y = floor + (c.height * i) / c.courses;
+    chambers.poly(
+      [
+        V(-c.length / 2, y, -c.width / 2),
+        V(c.length / 2, y, -c.width / 2),
+        V(c.length / 2, y, c.width / 2),
+        V(-c.length / 2, y, c.width / 2),
+      ],
+      true,
+      { fine: true, k: 1.2 },
+    );
+  }
+
+  // The ceiling hole, and the single block that closes it (its length follows from its mass).
+  const plug = computePlug(S);
+  const top = V(0, roof + plug.length, 0);
+  circle(chambers, V(0, roof, 0), plug.radius, { k: 2.4 });
+  circle(chambers, top, plug.radius, { fine: true, k: 1.6 });
+  for (const [dx, dz] of [
+    [1, 0],
+    [-1, 0],
+    [0, 1],
+    [0, -1],
+  ]) {
+    chambers.seg(V(dx * plug.radius, roof, dz * plug.radius), V(dx * plug.radius, top.y, dz * plug.radius), {
+      fine: true,
+      k: 1.6,
+    });
+  }
 }
 
 function buildEasternShafts({ shafts }, S, U) {
@@ -45,6 +113,7 @@ function buildPois(S, tiers, U) {
   const east = S.easternShafts;
   // Put the label on the stone: the north face at this height belongs to the tier that contains it.
   const stepsY = top.y1 * 0.6;
+  const phase = computePhases(S).at(-1);
   const faceAt = (y) => tiers.find((t) => t.y1 >= y) ?? top;
   return [
     {
@@ -69,6 +138,13 @@ function buildPois(S, tiers, U) {
       pos: V(0, -S.entrance.drop, (U.stairFoot.z + U.tunnelEnd.z) / 2),
       dist: 18,
       layer: 'passages',
+    },
+    {
+      id: 'phases',
+      name: 'Earlier Mastabas',
+      pos: V(phase.min.x + (phase.max.x - phase.min.x) / 2, phase.height / 2, phase.min.z),
+      dist: 70,
+      layer: 'phases',
     },
     { id: 'shaft', name: 'Central Shaft', pos: V(0, -d / 2, 0), dist: 30, major: true, layer: 'passages' },
     {
@@ -101,6 +177,8 @@ export function buildDjoser(survey = SURVEY) {
   const underground = computeUnderground(survey);
 
   buildShell(byId, tiers);
+  buildCourses(byId, tiers, survey.pyramid.courseHeight);
+  buildPhases(byId, survey);
   buildShaftAndEntrance(byId, survey, underground);
   buildEasternShafts(byId, survey, underground);
   plateauGrid(byId.bedrock, GROUND);

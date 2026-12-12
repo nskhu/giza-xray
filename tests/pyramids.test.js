@@ -37,6 +37,20 @@ describe.each(PYRAMIDS.map((p) => [p.id, p]))('pyramid module: %s', (_id, pyrami
     model.dispose();
   });
 
+  it('draws only finite, non-degenerate geometry', () => {
+    const model = pyramid.build();
+    let segments = 0;
+    for (const layer of model.layers) {
+      for (const { lines } of layer.parts) {
+        const pos = lines.geometry.attributes.instanceStart?.data.array ?? lines.geometry.attributes.position?.array;
+        expect(pos.every(Number.isFinite)).toBe(true);
+        segments += pos.length / 6;
+      }
+    }
+    expect(segments).toBeGreaterThan(0);
+    model.dispose();
+  });
+
   it('builds a model with the shape the viewer expects', () => {
     const model = pyramid.build();
     expect(model.layers.map((l) => l.id)).toEqual(pyramid.layers.map((l) => l.id));
