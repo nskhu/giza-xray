@@ -44,6 +44,9 @@ describe.each(PYRAMIDS.map((p) => [p.id, p]))('pyramid module: %s', (_id, pyrami
       for (const { lines } of layer.parts) {
         const pos = lines.geometry.attributes.instanceStart?.data.array ?? lines.geometry.attributes.position?.array;
         expect(pos.every(Number.isFinite)).toBe(true);
+        for (let i = 0; i < pos.length; i += 6) {
+          expect(Math.hypot(pos[i + 3] - pos[i], pos[i + 4] - pos[i + 1], pos[i + 5] - pos[i + 2])).toBeGreaterThan(0);
+        }
         segments += pos.length / 6;
       }
     }

@@ -88,7 +88,9 @@ export function computeConnecting(S = SURVEY) {
   const north = computeNorth(S);
   const c = S.lowerChamber;
   const y = north.chamber.floor + S.connecting.exitHeight;
-  const half = (c.ns / 2) * (1 - (1 - c.top) * (S.connecting.exitHeight / c.peak)); // the corbelled wall leans in
+  // The corbelled wall steps in course by course: the exit lies on the wall of the course that contains it.
+  const course = Math.floor((S.connecting.exitHeight / c.peak) * c.courses) / c.courses;
+  const half = (c.ns / 2) * (1 - (1 - c.top) * course);
   return { from: { x: west.between, y: west.foot.y, z: 0 }, to: { x: west.between, y, z: half } };
 }
 

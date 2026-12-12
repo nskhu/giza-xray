@@ -57,9 +57,14 @@ function buildShell({ shell, courses }, S) {
     ...evenLevels(0, P.bendHeight, S.pyramid.courseHeight),
     ...evenLevels(P.bendHeight, P.height, S.pyramid.courseHeight),
   ];
-  for (const y of levels) courses.poly(ring(P.halfAt(y), y), true, { fine: true, k: 0.3 });
+  // Every fifth course shows in the overview, the rest only close up, as on the Great Pyramid.
+  levels.forEach((y, i) => {
+    const fifth = (i + 1) % 5 === 0;
+    courses.poly(ring(P.halfAt(y), y), true, { fine: !fifth, k: fifth ? 0.14 : 0.3 });
+  });
 }
 
+/** The north entrance, its descending passage, the level part, the vestibule and the lower chamber. */
 function buildNorth({ passages, chambers }, S) {
   const N = computeNorth(S);
   const profile = rect(S.northSystem.passage.width, S.northSystem.passage.height);
@@ -91,6 +96,7 @@ function buildNorth({ passages, chambers }, S) {
   });
 }
 
+/** The west entrance and passage, the gallery with its portcullis blocks, the upper chamber and the link down. */
 function buildWest({ passages, chambers, fittings }, S) {
   const W = computeWest(S);
   const w = S.westSystem;
@@ -142,6 +148,7 @@ function buildWest({ passages, chambers, fittings }, S) {
   tube(passages, at(link.from), at(link.to), rect(S.connecting.width, S.connecting.height), { ring: 1.5, k: 1.4 });
 }
 
+/** The small satellite pyramid: its base and edges. */
 function buildSatellite({ satellite }, S) {
   const s = computeSatellite(S);
   const base = squareRing(s.half, s.half, 0).map((p) => p.add(V(s.x, 0, s.z)));
@@ -150,6 +157,7 @@ function buildSatellite({ satellite }, S) {
   for (const c of base) satellite.seg(c, apex, { k: 1.2 });
 }
 
+/** The places the panel and the labels offer, each on the geometry it names. */
 function buildPois(S) {
   const P = computeProfile(S);
   const N = computeNorth(S);
@@ -191,7 +199,7 @@ function buildPois(S) {
     {
       id: 'satellite',
       name: 'Satellite Pyramid',
-      pos: V(sat.x, sat.height / 2, sat.z - sat.half),
+      pos: V(sat.x, sat.height / 2, sat.z - sat.half / 2),
       dist: 90,
       major: true,
       layer: 'satellite',

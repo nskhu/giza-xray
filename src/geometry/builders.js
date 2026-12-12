@@ -141,7 +141,7 @@ export function corbelledRoom(layer, { x, z, floor, ew, ns, height, courses, top
     const opts = edge ? { k } : { fine: true, k: k * 0.7 };
     const low = ring(i, size, y0);
     const high = ring(i, size, y1);
-    layer.poly(low, true, opts);
+    if (i === 0) layer.poly(low, true, opts); // later courses start on the ring the course below stepped to
     low.forEach((p, c) => layer.seg(p, high[c], opts));
     layer.poly(ring(i + 1, sizeAt(i + 1), y1), true, opts); // the step: the next course starts further in
   }

@@ -53,7 +53,8 @@ describe('corbelledRoom', () => {
     expect(sizeAt(16).halfX).toBeCloseTo(2.5 * 0.2, 9);
     expect(sizeAt(16).halfZ).toBeCloseTo(3 * 0.2, 9);
     expect(sizeAt(8.5).halfX).toBeLessThan(2.5);
-    expect(layer.segmentCount).toBeGreaterThan(room.courses * 8);
+    // Four corner edges and four step edges per course, plus the floor ring, and nothing drawn twice.
+    expect(layer.segmentCount).toBe(room.courses * 8 + 4);
   });
 
   it('stays around its own centre', () => {
