@@ -1,4 +1,5 @@
 import { Vector3 } from 'three';
+import { CAMERA } from './config.js';
 import { DEFAULT_PYRAMID, PYRAMIDS } from './pyramids/index.js';
 import { routeUrl } from './route.js';
 import { layerVisibility } from './settings.js';
@@ -61,7 +62,7 @@ export function mountPyramid(env, pyramid, { place = '' } = {}) {
   stage.camera.position.copy(home.target).addScaledVector(home.direction, home.distance);
   stage.controls.target.copy(home.target);
   // Zoom-out limit follows the model's size, so a small pyramid cannot be lost in the distance.
-  stage.controls.maxDistance = pyramid.home.distance * 2.7;
+  stage.controls.maxDistance = pyramid.home.distance * CAMERA.zoomOut;
   stage.invalidate();
 
   function goto(id, { instant = false } = {}) {

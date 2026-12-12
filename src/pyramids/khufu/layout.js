@@ -43,8 +43,8 @@ export function computeLayout(S) {
     min: V(-q.eastWest / 2, queensFloor, -q.northSouth / 2),
     max: V(q.eastWest / 2, queensFloor + q.wallHeight, q.northSouth / 2),
   };
-  const jogZ = queens.min.z - 5;
-  const passageEntryX = 0.8;
+  const jogZ = queens.min.z - S.horizontalPassage.jogBefore;
+  const passageEntryX = S.horizontalPassage.jogEntryX;
   // High section of the passage at gallery level, then a step down to the chamber floor.
   const stepStart = V(axisX, galleryFoot.y, galleryFoot.z + S.horizontalPassage.stepAt);
   const horizontalPath = [

@@ -33,7 +33,6 @@ export function createStage(container) {
     dampingFactor: 0.07,
     zoomToCursor: true,
     minDistance: CAMERA.minDistance,
-    maxDistance: CAMERA.maxDistance,
     autoRotateSpeed: CAMERA.autoRotateSpeed,
   });
 
@@ -70,6 +69,7 @@ export function createStage(container) {
   resize();
 
   let frameId = 0;
+  let disposed = false;
   let last = performance.now();
 
   /**
@@ -78,9 +78,11 @@ export function createStage(container) {
    */
   function start(update, beforeRender) {
     const tick = (now) => {
+      if (disposed) return;
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
       update(now, dt);
+      if (disposed) return; // the update hit a fatal error and stopped the stage
       controls.update(dt);
       if (dirty) {
         dirty = false;
@@ -105,6 +107,7 @@ export function createStage(container) {
   }
 
   function dispose() {
+    disposed = true;
     cancelAnimationFrame(frameId);
     observer.disconnect();
     controls.dispose();

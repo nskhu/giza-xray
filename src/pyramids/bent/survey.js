@@ -46,8 +46,8 @@ export const SURVEY = frozen({
     portcullis: frozen({ thickness: 0.6, slab: 1.6, at: [0.25, 0.75] }), // [E] sizes and places along the gallery
   }),
   connecting: frozen({
-    // [E] route: the sources give no angle. The drawing runs straight from the gallery floor, between the slabs,
-    // to the exit: about 79 degrees steep and 6.6 m long. Its position follows the estimated slab positions.
+    // [E] route: the sources give no angle. The drawing runs straight from the gallery floor at its south wall, between the
+    // slabs, to the exit: about 83 degrees steep and 6.5 m long. Its position follows the estimated slab positions.
     width: 0.74, // [M] D
     height: 0.92, // [M] D
     exitHeight: 12.6, // [M] D, MR: it ends this far up the lower chamber's vault

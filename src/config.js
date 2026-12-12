@@ -21,7 +21,8 @@ export const CAMERA = Object.freeze({
   near: 0.05,
   far: 6000,
   minDistance: 0.4,
-  maxDistance: 1400,
+  /** How far out you can zoom, as a multiple of a pyramid's home distance. */
+  zoomOut: 2.7,
   autoRotateSpeed: 0.6,
   flightMs: 1700,
 });

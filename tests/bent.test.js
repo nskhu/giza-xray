@@ -6,6 +6,7 @@ import {
   computeSatellite,
   computeWest,
 } from '../src/pyramids/bent/layout.js';
+import { corbelHalf } from '../src/geometry/builders.js';
 import { SURVEY } from '../src/pyramids/bent/survey.js';
 
 const length = (a, b) => Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
@@ -116,6 +117,22 @@ describe('Bent Pyramid passages', () => {
 });
 
 describe('Bent Pyramid connecting passage and satellite', () => {
+  it('stays in the masonry above the lower chamber until it reaches the wall', () => {
+    const L = computeConnecting();
+    const c = SURVEY.lowerChamber;
+    const floor = computeNorth().chamber.floor;
+    for (let i = 0; i <= 40; i++) {
+      const t = i / 40;
+      const y = L.from.y + (L.to.y - L.from.y) * t;
+      const z = L.from.z + (L.to.z - L.from.z) * t;
+      if (y > floor + c.peak) continue; // above the vault there is no void
+      const course = Math.min(c.courses - 1, Math.floor(((y - floor) / c.peak) * c.courses));
+      expect(z, `y ${y.toFixed(2)}`).toBeGreaterThanOrEqual(
+        corbelHalf(c.ns / 2, c.top, (course + 1) / c.courses) - 1e-9,
+      );
+    }
+  });
+
   it('runs from the gallery, between the two slabs, down into the lower chamber vault', () => {
     const W = computeWest();
     const L = computeConnecting();

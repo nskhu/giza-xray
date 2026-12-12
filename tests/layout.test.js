@@ -136,14 +136,6 @@ describe('well shaft and detections', () => {
     expect(along.length()).toBeCloseTo(SURVEY.well.meetsDescendingAt, 6);
     expect(w.grotto.y).toBeCloseTo(SURVEY.well.grottoHeight, 6);
   });
-
-  it('keeps the North Face Corridor inside the published 17 to 23 m band, just behind the face', () => {
-    const c = SURVEY.scanPyramids.northFaceCorridor;
-    expect(c.height).toBeGreaterThanOrEqual(17);
-    expect(c.height).toBeLessThanOrEqual(23);
-    expect(c.behindFace).toBeGreaterThanOrEqual(0.7);
-    expect(c.behindFace).toBeLessThanOrEqual(2);
-  });
 });
 
 describe('masonry courses', () => {

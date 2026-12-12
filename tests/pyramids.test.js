@@ -1,3 +1,4 @@
+import { CAMERA } from '../src/config.js';
 import { describe, expect, it, vi } from 'vitest';
 import { DEFAULT_PYRAMID, getPyramid, PYRAMIDS } from '../src/pyramids/index.js';
 import { parseRoute, routeUrl } from '../src/route.js';
@@ -33,7 +34,7 @@ describe.each(PYRAMIDS.map((p) => [p.id, p]))('pyramid module: %s', (_id, pyrami
     expect(camera.every(Number.isFinite)).toBe(true);
     expect(camera[1]).toBeGreaterThan(0);
     const model = pyramid.build();
-    for (const poi of model.pois) expect(poi.dist).toBeLessThanOrEqual(distance * 2.7);
+    for (const poi of model.pois) expect(poi.dist).toBeLessThanOrEqual(distance * CAMERA.zoomOut);
     model.dispose();
   });
 

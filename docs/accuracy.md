@@ -39,17 +39,17 @@ similar to the Grand Gallery's.
 
 Known weak points, where the model is an interpretation rather than a survey:
 
-| Item                                          | Status                                                                                                             |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Queen's Chamber east-west position            | Centred on the pyramid axis, which sources state loosely; the short jog in its passage is schematic                |
-| Relieving chambers                            | Footprints and mid-range heights from Vyse (1837); heights are irregular, Campbell's and beam thickness estimated  |
-| King's shafts                                 | Angles and the first horizontal block are measured; jog sizes are estimates and exit heights are computed          |
-| Queen's shafts                                | Angles, horizontal runs and the 18 m north bend from Gantenbrink; door at 59.4 m (a later figure is 63.4 m)        |
-| Well shaft                                    | Start, grotto and join are published; the route between them is a simplified polyline                              |
-| Grand Gallery wall slots and ramp height      | Counts are published; sizes are estimates                                                                          |
-| Masonry courses                               | Count and thickness profile follow Petrie's records; individual course heights are generated                       |
-| Robbers' tunnel                               | Height, length and turn are published; its east-west position is an estimate                                       |
-| ScanPyramids Big Void and North Face Corridor | Detected by muon imaging and endoscopy (corridor 17 to 23 m up, 0.7 to 2 m behind the face); positions approximate |
+| Item                                          | Status                                                                                                                                                                                            |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Queen's Chamber east-west position            | Centred on the pyramid axis, which sources state loosely; its passage turns about 6.5 m aside over 5 m (not short), which is schematic: Petrie's passage runs straight, about 5.7 m past the step |
+| Relieving chambers                            | Footprints and mid-range heights from Vyse (1837); heights are irregular, Campbell's and beam thickness estimated                                                                                 |
+| King's shafts                                 | Angles and the first horizontal block are measured; jog sizes are estimates and exit heights are computed                                                                                         |
+| Queen's shafts                                | Angles, horizontal runs and the 18 m north bend from Gantenbrink; door at 59.4 m (a later figure is 63.4 m)                                                                                       |
+| Well shaft                                    | Start, grotto and join are published; the route between them is a simplified polyline                                                                                                             |
+| Grand Gallery wall slots and ramp height      | Counts are published; sizes are estimates                                                                                                                                                         |
+| Masonry courses                               | Count and thickness profile follow Petrie's records; individual course heights are generated                                                                                                      |
+| Robbers' tunnel                               | Height, length and turn are published; its east-west position is an estimate                                                                                                                      |
+| ScanPyramids Big Void and North Face Corridor | Detected by muon imaging and endoscopy (corridor 17 to 23 m up, 0.7 to 2 m behind the face); positions approximate                                                                                |
 
 Not modelled: the bedrock knoll, casing stones, the satellite pyramids and temples.
 
@@ -105,7 +105,7 @@ Perring and Petrie could not be read online, and no plan with coordinates was fo
 | Portcullis blocks  | Two slabs slid down ramps; the first came down, the second never did and stays up, held by a cedar beam                              | Sizes and places along the gallery; the ramps themselves are not drawn                                                                                                                                                                                                    |
 | Pit                | A pit 1.28 m deep at the foot of the descent                                                                                         | Its length (1.5 m)                                                                                                                                                                                                                                                        |
 | Upper chamber      | 7.97 by 5.26 m, vault 16.5 m high (one 2020 survey is said to give about 14 m)                                                       | Where it stands and which way it runs: drawn with its west wall at the end of the gallery, long side north-south; its floor is the gallery level (about 3.4 m above ground), which lands about 19 m above the lower chamber, near the roughly 60 ft that one source gives |
-| Connecting passage | 0.74 by 0.92 m, cut later, from between the portcullises to high in the lower chamber's vault (12.6 m up)                            | Its length and angle: drawn as a straight run to the south wall, about 79 degrees steep and 6.6 m long, so it passes close to the vault's roof edge                                                                                                                       |
+| Connecting passage | 0.74 by 0.92 m, cut later, from between the portcullises to high in the lower chamber's vault (12.6 m up)                            | Its length and angle: drawn as a straight run to the south wall, about 83 degrees steep and 6.5 m long, starting at the gallery's south wall so that it stays in the masonry above the vault until the exit                                                               |
 | Satellite pyramid  | 52.8 m base, 26 m high; about 55 m south of the pyramid (the German Wikipedia disagrees: 53 m, 32 m, east entrance)                  | The 55 m is taken as the gap between the two faces; its entrance and inside are not drawn                                                                                                                                                                                 |
 
 The derived floor levels (22.40 m below ground for the passage, about 15.65 m below ground for the chamber, about 3.4 m

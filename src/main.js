@@ -37,11 +37,14 @@ function showError(message) {
   );
 }
 
+/** The stage of the running viewer, kept so a fatal error can stop it. */
+let activeStage = null;
+
 function main() {
   const settings = loadSettings();
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const stage = createStage(document.getElementById('stage'));
+  const stage = (activeStage = createStage(document.getElementById('stage')));
   const flight = new Flight(stage.camera, stage.controls, { duration: CAMERA.flightMs, reducedMotion });
   stage.bloom.strength = settings.glow;
 
@@ -106,16 +109,21 @@ function main() {
   let drawn = { session: null, distance: NaN, weight: NaN, glow: NaN };
   stage.start(
     (now) => {
-      flight.update(now);
-      const distance = stage.distance;
-      const { weight, glow } = settings;
-      if (drawn.session === session && drawn.distance === distance && drawn.weight === weight && drawn.glow === glow)
-        return;
-      drawn = { session, distance, weight, glow };
-      const lod = lodAt(distance);
-      session?.applyLod(lod);
-      stage.bloom.strength = glow * lod.glow;
-      distanceEl.textContent = distance < 10 ? distance.toFixed(1) : String(Math.round(distance));
+      try {
+        flight.update(now);
+        const distance = stage.distance;
+        const { weight, glow } = settings;
+        if (drawn.session === session && drawn.distance === distance && drawn.weight === weight && drawn.glow === glow)
+          return;
+        drawn = { session, distance, weight, glow };
+        const lod = lodAt(distance);
+        session?.applyLod(lod);
+        stage.bloom.strength = glow * lod.glow;
+        distanceEl.textContent = distance < 10 ? distance.toFixed(1) : String(Math.round(distance));
+        stage.invalidate(); // the camera moves after this runs, so the new detail level must be drawn
+      } catch (error) {
+        showFailure(error);
+      }
     },
     // Runs after the camera has moved this frame so labels never lag the scene.
     () => session?.updateLabels(),
@@ -125,6 +133,8 @@ function main() {
 /** Replace the viewer with the fallback screen after an unexpected error. */
 function showFailure(error) {
   console.error(error);
+  activeStage?.dispose(); // stop the frame loop and release the GPU
+  activeStage = null;
   document.getElementById('stage')?.replaceChildren();
   document.getElementById('panel')?.replaceChildren();
   document.getElementById('labels')?.replaceChildren();

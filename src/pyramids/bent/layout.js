@@ -92,7 +92,9 @@ export function computeConnecting(S = SURVEY) {
   // The corbelled wall steps in course by course: the exit lies on the wall of the course that contains it.
   const course = Math.floor((S.connecting.exitHeight / c.peak) * c.courses) / c.courses;
   const half = corbelHalf(c.ns / 2, c.top, course);
-  return { from: { x: west.between, y: west.foot.y, z: 0 }, to: { x: west.between, y, z: half } };
+  // It starts at the gallery's south wall, so the run stays in the masonry above the vault until the exit.
+  const start = S.westSystem.passage.width / 2;
+  return { from: { x: west.between, y: west.foot.y, z: start }, to: { x: west.between, y, z: half } };
 }
 
 /** The small satellite pyramid south of the main one. Pure. */
