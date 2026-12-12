@@ -1,13 +1,13 @@
-import { Vector3 } from 'three';
 import { Layer } from '../../geometry/Layer.js';
 import { box, tube } from '../../geometry/builders.js';
-import { centred } from '../../geometry/frames.js';
+import { V, centred } from '../../geometry/frames.js';
 import { plateauGrid } from '../../geometry/ground.js';
 import { computeTiers, computeUnderground } from './layout.js';
 import { LAYERS } from './layers.js';
 import { SURVEY } from './survey.js';
 
-const V = (x, y, z) => new Vector3(x, y, z);
+/** Size of the ground grid and the bedrock block under it, in metres: a drawing choice, not a survey figure. */
+const GROUND = { radius: 170, cell: 17, depth: 50 };
 
 function buildShell({ shell }, tiers) {
   for (const t of tiers) box(shell, V(-t.halfX, t.y0, -t.halfZ), V(t.halfX, t.y1, t.halfZ), { k: 1.2 });
@@ -100,7 +100,7 @@ export function buildDjoser(survey = SURVEY) {
   buildShell(byId, tiers);
   buildShaftAndEntrance(byId, survey, underground);
   buildEasternShafts(byId, survey, underground);
-  plateauGrid(byId.bedrock, { radius: 170, cell: 17, depth: 50 });
+  plateauGrid(byId.bedrock, GROUND);
 
   return {
     layers,

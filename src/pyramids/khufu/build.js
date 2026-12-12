@@ -13,7 +13,7 @@ import { buildShell } from './shell.js';
 
 /**
  * Assemble the Great Pyramid from its survey data.
- * @returns {{ layers: Layer[], materials: import('three/examples/jsm/lines/LineMaterial.js').LineMaterial[], pois: object[], layout: object, dispose: () => void }}
+ * @returns {import('../types.js').PyramidModel & { layout: ReturnType<typeof computeLayout> }}
  */
 export function buildKhufu(survey = SURVEY) {
   const layers = LAYERS.map((def) => new Layer(def));

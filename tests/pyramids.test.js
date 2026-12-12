@@ -1,8 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { DEFAULT_PYRAMID, getPyramid, PYRAMIDS } from '../src/pyramids/index.js';
 import { parseRoute, routeUrl } from '../src/route.js';
 import { layerVisibility, loadSettings, saveSettings } from '../src/settings.js';
-import { STORAGE_KEY } from '../src/config.js';
 
 const ids = PYRAMIDS.map((p) => p.id);
 const memoryStorage = (initial) => {
@@ -48,13 +47,27 @@ describe.each(PYRAMIDS.map((p) => [p.id, p]))('pyramid module: %s', (_id, pyrami
     model.dispose();
   });
 
-  it('can be built again after disposal, and disposed twice', () => {
-    const first = pyramid.build();
-    first.dispose();
-    expect(() => first.dispose()).not.toThrow();
-    const second = pyramid.build();
-    expect(second.pois.map((p) => p.id)).toEqual(pyramid.build().pois.map((p) => p.id));
-    second.dispose();
+  it('releases its geometry and materials on dispose, and can be disposed twice', () => {
+    const model = pyramid.build();
+    const spies = [];
+    for (const layer of model.layers) {
+      layer.group.traverse((o) => {
+        if (o.geometry) spies.push(vi.spyOn(o.geometry, 'dispose'));
+        if (o.material) spies.push(vi.spyOn(o.material, 'dispose'));
+      });
+    }
+    expect(spies.length).toBeGreaterThan(0);
+    model.dispose();
+    for (const spy of spies) expect(spy).toHaveBeenCalled();
+    expect(() => model.dispose()).not.toThrow();
+  });
+
+  it('builds the same places every time', () => {
+    const a = pyramid.build();
+    const b = pyramid.build();
+    expect(b.pois.map((p) => p.id)).toEqual(a.pois.map((p) => p.id));
+    a.dispose();
+    b.dispose();
   });
 });
 
@@ -99,6 +112,18 @@ describe('per-pyramid settings', () => {
       shafts: false,
       shell: true,
     });
-    expect(STORAGE_KEY).toBeTruthy();
+  });
+
+  it('ignores layer entries that are not toggles, and cannot be used to pollute objects', () => {
+    const raw = JSON.stringify({
+      layers: { khufu: { shafts: false, junk: 'yes', n: 1 }, djoser: 5, __proto__: { polluted: true } },
+    });
+    const s = loadSettings(memoryStorage(raw));
+    expect(layerVisibility(s, { id: 'khufu', layers: [{ id: 'shafts' }, { id: 'shell' }] })).toEqual({
+      shafts: false,
+      shell: true,
+    });
+    expect(layerVisibility(s, { id: 'djoser', layers: [{ id: 'shell' }] })).toEqual({ shell: true });
+    expect({}.polluted).toBeUndefined();
   });
 });

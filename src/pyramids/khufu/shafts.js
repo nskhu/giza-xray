@@ -1,8 +1,6 @@
-import { Vector3 } from 'three';
-import { centred } from '../../geometry/frames.js';
+import { V, centred } from '../../geometry/frames.js';
 import { shaftToShell, tubePath } from '../../geometry/builders.js';
 
-const V = (x, y, z) => new Vector3(x, y, z);
 const rad = (deg) => (deg * Math.PI) / 180;
 const dirOf = (deg, zSign) => V(0, Math.sin(rad(deg)), zSign * Math.cos(rad(deg)));
 

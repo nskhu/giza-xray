@@ -1,6 +1,4 @@
-import { Vector3 } from 'three';
-
-const V = (x, y, z) => new Vector3(x, y, z);
+import { V } from './frames.js';
 
 /**
  * A fading square grid on the ground plane and a block of bedrock beneath it. Shared by the pyramids, which pass

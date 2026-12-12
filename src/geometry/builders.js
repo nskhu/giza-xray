@@ -1,8 +1,5 @@
-import { Vector3 } from 'three';
-import { frame } from './frames.js';
+import { V, frame } from './frames.js';
 import { createRng } from './rng.js';
-
-const V = (x, y, z) => new Vector3(x, y, z);
 
 /**
  * Coordinates along a straight run: `at(t, side, up)` returns the point `t`

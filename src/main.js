@@ -40,8 +40,6 @@ function showError(message) {
 function main() {
   const settings = loadSettings();
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // Reduced motion overrides the saved preference for this visit without overwriting it.
-  const autoRotate = settings.autoRotate && !reducedMotion;
 
   const stage = createStage(document.getElementById('stage'));
   const flight = new Flight(stage.camera, stage.controls, { duration: CAMERA.flightMs, reducedMotion });
@@ -58,7 +56,7 @@ function main() {
     flight,
     settings,
     persist,
-    autoRotate,
+    reducedMotion,
     panelRoot: document.getElementById('panel'),
     labelsRoot: document.getElementById('labels'),
     onSwitch: switchTo,
@@ -67,6 +65,7 @@ function main() {
 
   function show(pyramid, place) {
     session?.dispose();
+    session = null; // nothing is mounted until the new pyramid is built, so a failure leaves no stale session
     session = mountPyramid(env, pyramid, { place });
   }
 
@@ -74,7 +73,12 @@ function main() {
     const pyramid = getPyramid(id);
     if (pyramid === session.pyramid) return;
     history.replaceState(null, '', routeUrl(location.pathname, location.search, pyramid.id, '', DEFAULT_PYRAMID.id));
-    show(pyramid, '');
+    try {
+      show(pyramid, '');
+    } catch (error) {
+      showFailure(error);
+      return;
+    }
     document.getElementById('pyramid-select')?.focus(); // the old select is gone; keep the keyboard where it was
   }
 
@@ -87,14 +91,14 @@ function main() {
   );
   show(getPyramid(route.pyramid), route.place);
 
-  addEventListener('hashchange', () => session.followHash(parseRoute(location.search, location.hash, [], '').place));
+  addEventListener('hashchange', () => session?.followHash(parseRoute(location.search, location.hash, [], '').place));
 
   // Escape or Home returns to the overview, unless the key belongs to a focused control.
   addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' && e.key !== 'Home') return;
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
     if (e.target instanceof Element && e.target.closest('input, select, textarea')) return;
-    session.goto(null);
+    session?.goto(null);
   });
 
   const distanceEl = document.getElementById('distance');
@@ -103,13 +107,21 @@ function main() {
       flight.update(now);
       const distance = stage.distance;
       const lod = lodAt(distance);
-      session.applyLod(lod);
+      session?.applyLod(lod);
       stage.bloom.strength = settings.glow * lod.glow;
       distanceEl.textContent = distance < 10 ? distance.toFixed(1) : String(Math.round(distance));
     },
     // Runs after the camera has moved this frame so labels never lag the scene.
-    () => session.updateLabels(),
+    () => session?.updateLabels(),
   );
+}
+
+/** Replace the viewer with the fallback screen after an unexpected error. */
+function showFailure(error) {
+  console.error(error);
+  document.getElementById('stage')?.replaceChildren();
+  document.getElementById('panel')?.replaceChildren();
+  showError('Something went wrong while building the model. Please reload the page.');
 }
 
 if (!webglAvailable()) {
@@ -118,9 +130,6 @@ if (!webglAvailable()) {
   try {
     main();
   } catch (error) {
-    console.error(error);
-    document.getElementById('stage')?.replaceChildren();
-    document.getElementById('panel')?.replaceChildren();
-    showError('Something went wrong while building the model. Please reload the page.');
+    showFailure(error);
   }
 }

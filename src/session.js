@@ -5,6 +5,19 @@ import { layerVisibility } from './settings.js';
 import { createLabels } from './ui/labels.js';
 import { createPanel } from './ui/panel.js';
 
+/** Tell the page, and screen-reader users, which pyramid is now shown. */
+function announce(pyramid) {
+  document.title = `${pyramid.name} X-Ray`;
+  document
+    .getElementById('stage')
+    ?.setAttribute(
+      'aria-label',
+      `Interactive 3D X-ray model of the ${pyramid.name}. Use the controls panel to explore.`,
+    );
+  const status = document.getElementById('status');
+  if (status) status.textContent = `Showing the ${pyramid.name}`;
+}
+
 /**
  * One pyramid on the shared stage: builds its model, labels and panel, and takes every one of them away again
  * on `dispose`, so switching pyramids leaves nothing of the old one behind.
@@ -14,7 +27,7 @@ import { createPanel } from './ui/panel.js';
  *   flight: import('./camera/flight.js').Flight,
  *   settings: ReturnType<typeof import('./settings.js').loadSettings>,
  *   persist: () => void,
- *   autoRotate: boolean,
+ *   reducedMotion: boolean,
  *   panelRoot: HTMLElement,
  *   labelsRoot: HTMLElement,
  *   onSwitch: (id: string) => void,
@@ -23,7 +36,7 @@ import { createPanel } from './ui/panel.js';
  * @param {{ place?: string }} [start] place to open straight away (a deep link)
  */
 export function mountPyramid(env, pyramid, { place = '' } = {}) {
-  const { stage, flight, settings, persist, panelRoot, labelsRoot, onSwitch } = env;
+  const { stage, flight, settings, persist, reducedMotion, panelRoot, labelsRoot, onSwitch } = env;
   const model = pyramid.build();
   const visible = layerVisibility(settings, pyramid);
 
@@ -41,14 +54,10 @@ export function mountPyramid(env, pyramid, { place = '' } = {}) {
   const places = new Map(model.pois.map((p) => [p.id, p]));
   let currentPlace = null;
 
-  document.title = `${pyramid.name} X-Ray`;
-  document
-    .getElementById('stage')
-    ?.setAttribute(
-      'aria-label',
-      `Interactive 3D X-ray model of the ${pyramid.name}. Use the controls panel to explore.`,
-    );
-  stage.controls.autoRotate = env.autoRotate;
+  announce(pyramid);
+  // Reduced motion overrides the saved preference for this visit without overwriting it.
+  const autoRotate = settings.autoRotate && !reducedMotion;
+  stage.controls.autoRotate = autoRotate;
   stage.camera.position.copy(home.target).addScaledVector(home.direction, home.distance);
   stage.controls.target.copy(home.target);
   stage.invalidate();
@@ -75,7 +84,7 @@ export function mountPyramid(env, pyramid, { place = '' } = {}) {
     pyramids: PYRAMIDS,
     layers: pyramid.layers,
     pois: model.pois,
-    settings: { ...settings, autoRotate: env.autoRotate, layers: visible },
+    settings: { ...settings, autoRotate, layers: visible },
     on: {
       pyramid: onSwitch,
       layer(id, on) {
@@ -111,7 +120,7 @@ export function mountPyramid(env, pyramid, { place = '' } = {}) {
   return {
     pyramid,
     goto,
-    /** Follow the URL hash when it changes (back button, or a link pasted into the address bar). */
+    /** Follow the URL hash when it changes (an edit in the address bar or a pasted link). */
     followHash(id) {
       if (id !== (currentPlace ?? '') && (places.has(id) || id === '')) goto(id || null);
     },

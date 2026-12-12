@@ -1,9 +1,8 @@
-import { Vector3 } from 'three';
+import { V } from '../../geometry/frames.js';
 import { doorSpec, inscriptionPlacement } from './details.js';
 import { wellRoute } from './extras.js';
 import { shaftRoutes } from './shafts.js';
 
-const V = (x, y, z) => new Vector3(x, y, z);
 const mid = (a, b, t = 0.5) => a.clone().lerp(b, t);
 
 /** The layer each place belongs to, so its label can hide when that layer is switched off. */

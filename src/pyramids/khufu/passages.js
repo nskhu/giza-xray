@@ -1,8 +1,5 @@
-import { Vector3 } from 'three';
-import { centred, rect } from '../../geometry/frames.js';
+import { V, centred, rect } from '../../geometry/frames.js';
 import { tube, tubePath } from '../../geometry/builders.js';
-
-const V = (x, y, z) => new Vector3(x, y, z);
 
 /** Entrance, descending and ascending passages, the level passage to the Queen's Chamber and the robbers' tunnel. */
 export function buildPassages({ passages }, S, L) {

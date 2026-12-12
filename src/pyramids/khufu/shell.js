@@ -1,15 +1,7 @@
-import {
-  BufferGeometry,
-  DoubleSide,
-  Float32BufferAttribute,
-  Mesh,
-  MeshBasicMaterial,
-  AdditiveBlending,
-  Vector3,
-} from 'three';
+import { V } from '../../geometry/frames.js';
+import { BufferGeometry, DoubleSide, Float32BufferAttribute, Mesh, MeshBasicMaterial, AdditiveBlending } from 'three';
 import { courseHeights } from './courses.js';
 
-const V = (x, y, z) => new Vector3(x, y, z);
 const ring = (half, y) => [V(-half, y, -half), V(half, y, -half), V(half, y, half), V(-half, y, half)];
 
 /** Outer form: arrises, base, translucent faces and masonry courses. */

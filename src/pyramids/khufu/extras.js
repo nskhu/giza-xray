@@ -1,8 +1,5 @@
-import { Vector3 } from 'three';
-import { centred } from '../../geometry/frames.js';
+import { V, centred } from '../../geometry/frames.js';
 import { box, tube, tubePath } from '../../geometry/builders.js';
-
-const V = (x, y, z) => new Vector3(x, y, z);
 
 /**
  * Waypoints of the well shaft: from the foot of the Grand Gallery down to the

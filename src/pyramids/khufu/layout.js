@@ -1,6 +1,5 @@
-import { Vector3 } from 'three';
+import { V } from '../../geometry/frames.js';
 
-const V = (x, y, z) => new Vector3(x, y, z);
 const rad = (deg) => (deg * Math.PI) / 180;
 
 /**

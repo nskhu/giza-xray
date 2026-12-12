@@ -1,5 +1,8 @@
 import { Vector3 } from 'three';
 
+/** Shorthand for a new vector, shared by every builder. */
+export const V = (x, y, z) => new Vector3(x, y, z);
+
 /**
  * Local frame for a run along direction `d`: `s` points sideways (horizontal)
  * and `u` points "up" perpendicular to `d`, so cross-sections stay square to
