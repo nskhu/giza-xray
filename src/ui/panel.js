@@ -134,16 +134,18 @@ export function createPanel(root, { pyramid, pyramids, layers, pois, settings, o
     ),
   );
 
-  if (matchMedia('(max-width: 640px)').matches) {
-    root.classList.add('collapsed');
-    collapse.setAttribute('aria-expanded', 'false');
+  // Start collapsed on narrow screens, but only the first time: a panel rebuilt for another pyramid keeps the
+  // state the visitor left it in, instead of hiding the menu they just used.
+  if (!root.dataset.ready) {
+    root.dataset.ready = 'true';
+    if (matchMedia('(max-width: 640px)').matches) root.classList.add('collapsed');
   }
+  collapse.setAttribute('aria-expanded', String(!root.classList.contains('collapsed')));
 
   return {
     /** Empty the panel, so the next pyramid can build its own. */
     destroy() {
       root.replaceChildren();
-      root.classList.remove('collapsed');
     },
     /** Mark the current place in the list (null for overview). */
     setCurrent(id) {
