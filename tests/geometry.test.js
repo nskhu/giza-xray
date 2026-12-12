@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Layer } from '../src/geometry/Layer.js';
-import { corbelledRoom } from '../src/geometry/builders.js';
-import { evenLevels } from '../src/geometry/courses.js';
+import { corbelHalf, corbelledRoom } from '../src/geometry/builders.js';
+import { courseRings, evenLevels } from '../src/geometry/courses.js';
 import { faceColor } from '../src/geometry/faces.js';
 import { squareRing } from '../src/geometry/frames.js';
 
@@ -64,5 +64,23 @@ describe('corbelledRoom', () => {
     const xs = pos.filter((_, i) => i % 3 === 0);
     expect(Math.min(...xs)).toBeCloseTo(room.x - room.ew / 2, 9);
     expect(Math.max(...xs)).toBeCloseTo(room.x + room.ew / 2, 9);
+  });
+});
+
+describe('corbelHalf', () => {
+  it('runs from the full half width at the floor to the top fraction at the top', () => {
+    expect(corbelHalf(3, 0.2, 0)).toBe(3);
+    expect(corbelHalf(3, 0.2, 1)).toBeCloseTo(0.6, 12);
+    expect(corbelHalf(3, 0.2, 0.5)).toBeCloseTo(1.8, 12);
+  });
+});
+
+describe('courseRings', () => {
+  it('shows every fifth course in the overview and keeps the rest for close up', () => {
+    const layer = new Layer({ id: 'x', name: 'x', color: 0xffffff });
+    const levels = Array.from({ length: 10 }, (_, i) => i + 1);
+    courseRings(layer, levels, (y) => squareRing(5, 5, y));
+    expect(layer.buckets.main.pos.length / 6).toBe(2 * 4);
+    expect(layer.buckets.fine.pos.length / 6).toBe(8 * 4);
   });
 });

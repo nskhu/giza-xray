@@ -180,7 +180,7 @@ function buildPois(S) {
       major: true,
       layer: 'chambers',
     },
-    { id: 'west-entrance', name: 'West Entrance', pos: at(W.entrance), dist: 32, major: true, layer: 'passages' },
+    { id: 'west-entrance', name: 'West Entrance', pos: at(W.entrance), dist: 32, layer: 'passages' },
     { id: 'west-passage', name: 'West Passage', pos: mid(W.bend, W.foot), dist: 50, layer: 'passages' },
     { id: 'portcullis', name: 'Portcullis Blocks', pos: V(W.slabs[0], W.foot.y + 0.5, 0), dist: 12, layer: 'fittings' },
     { id: 'connecting', name: 'Connecting Passage', pos: mid(L.from, L.to), dist: 12, layer: 'passages' },

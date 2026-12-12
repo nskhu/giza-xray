@@ -117,7 +117,12 @@ export function mountPyramid(env, pyramid, { place = '' } = {}) {
   });
 
   if (places.has(place)) goto(place, { instant: true });
-  else panel.setCurrent(null);
+  else {
+    panel.setCurrent(null);
+    // A place that belongs to another pyramid: drop it from the address instead of leaving a dead link.
+    if (place)
+      history.replaceState(null, '', routeUrl(location.pathname, location.search, pyramid.id, '', DEFAULT_PYRAMID.id));
+  }
 
   return {
     pyramid,

@@ -95,6 +95,15 @@ describe('Bent Pyramid west system', () => {
 });
 
 describe('Bent Pyramid passages', () => {
+  it('descends along every leg', () => {
+    const N = computeNorth();
+    const W = computeWest();
+    expect(N.entrance.y).toBeGreaterThan(N.bend.y);
+    expect(N.bend.y).toBeGreaterThan(N.levelStart.y);
+    expect(W.entrance.y).toBeGreaterThan(W.bend.y);
+    expect(W.bend.y).toBeGreaterThan(W.foot.y);
+  });
+
   it('keeps the bends and feet of both descents inside the pyramid', () => {
     const P = computeProfile();
     const N = computeNorth();
@@ -113,6 +122,10 @@ describe('Bent Pyramid connecting passage and satellite', () => {
     expect(L.from.x).toBeGreaterThan(W.slabs[0]);
     expect(L.from.x).toBeLessThan(W.slabs[1]);
     expect(L.from.y).toBeGreaterThan(L.to.y);
+    // An estimate, but a steep one: pin it so a change to the layout is noticed.
+    const deg = (Math.atan2(L.from.y - L.to.y, L.to.z - L.from.z) * 180) / Math.PI;
+    expect(deg).toBeGreaterThan(60);
+    expect(deg).toBeLessThan(85);
     const N = computeNorth();
     expect(L.to.y).toBeCloseTo(N.chamber.floor + SURVEY.connecting.exitHeight, 9);
     expect(L.to.z).toBeLessThan(SURVEY.lowerChamber.ns / 2);
