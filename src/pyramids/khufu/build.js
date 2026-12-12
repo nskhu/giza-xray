@@ -4,12 +4,15 @@ import { SURVEY } from './survey.js';
 import { buildChambers } from './chambers.js';
 import { buildDetails } from './details.js';
 import { buildDiscoveries, buildWell } from './extras.js';
-import { buildGround } from './ground.js';
+import { plateauGrid } from '../../geometry/ground.js';
 import { computeLayout } from './layout.js';
 import { buildPassages } from './passages.js';
 import { buildPois } from './pois.js';
 import { buildShafts } from './shafts.js';
 import { buildShell } from './shell.js';
+
+/** Size of the ground grid and the bedrock block under it, in metres: a drawing choice, not a survey figure. */
+const GROUND = { radius: 190, cell: 19, depth: 50 };
 
 /**
  * Assemble the Great Pyramid from its survey data.
@@ -21,7 +24,7 @@ export function buildKhufu(survey = SURVEY) {
   const layout = computeLayout(survey);
 
   buildShell(byId, survey);
-  buildGround(byId);
+  plateauGrid(byId.bedrock, GROUND);
   buildPassages(byId, survey, layout);
   buildChambers(byId, survey, layout);
   buildShafts(byId, survey, layout);

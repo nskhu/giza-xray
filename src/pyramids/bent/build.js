@@ -1,6 +1,6 @@
 import { Layer } from '../../geometry/Layer.js';
 import { box, corbelledRoom, tube } from '../../geometry/builders.js';
-import { evenLevels } from '../../geometry/courses.js';
+import { courseRings, evenLevels } from '../../geometry/courses.js';
 import { faceColor, translucentFaces } from '../../geometry/faces.js';
 import { V, rect, squareRing } from '../../geometry/frames.js';
 import { plateauGrid } from '../../geometry/ground.js';
@@ -57,11 +57,7 @@ function buildShell({ shell, courses }, S) {
     ...evenLevels(0, P.bendHeight, S.pyramid.courseHeight),
     ...evenLevels(P.bendHeight, P.height, S.pyramid.courseHeight),
   ];
-  // Every fifth course shows in the overview, the rest only close up, as on the Great Pyramid.
-  levels.forEach((y, i) => {
-    const fifth = (i + 1) % 5 === 0;
-    courses.poly(ring(P.halfAt(y), y), true, { fine: !fifth, k: fifth ? 0.14 : 0.3 });
-  });
+  courseRings(courses, levels, (y) => ring(P.halfAt(y), y));
 }
 
 /** The north entrance, its descending passage, the level part, the vestibule and the lower chamber. */

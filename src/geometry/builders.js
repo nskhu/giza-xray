@@ -18,8 +18,8 @@ export function runFrame(from, to) {
  * Extrude a cross-section along a straight run: long edges plus joint rings.
  *
  * @param {import('./Layer.js').Layer} layer
- * @param {Vector3} from
- * @param {Vector3} to
+ * @param {import('three').Vector3} from
+ * @param {import('three').Vector3} to
  * @param {number[][]} profile closed polygon in the run's (side, up) frame
  * @param {{ ring?: number, k?: number }} [o] ring spacing in metres, brightness
  */
@@ -118,6 +118,15 @@ export function shaftToShell(start, dir, { halfBase, height }) {
 }
 
 /**
+ * Half the width of a corbelled wall a fraction `t` of the way up: it narrows from `half` at the floor to
+ * `half * top` at the top. Pure.
+ * @param {number} half half the width at the floor
+ * @param {number} top width at the top, as a fraction of the floor
+ * @param {number} t 0 at the floor, 1 at the top
+ */
+export const corbelHalf = (half, top, t) => half * (1 - (1 - top) * t);
+
+/**
  * A room whose walls step inwards course by course on all four sides, like the corbelled chambers of the Bent
  * Pyramid. Each course is a short vertical wall, then the next one starts a little further in. Returns the half
  * sizes at a height, so passages can be placed on the sloping walls.
@@ -129,9 +138,8 @@ export function shaftToShell(start, dir, { halfBase, height }) {
  * @returns {(y: number) => { halfX: number, halfZ: number }}
  */
 export function corbelledRoom(layer, { x, z, floor, ew, ns, height, courses, top, k = 1 }) {
-  const shrink = (t) => 1 - (1 - top) * t;
-  const sizeAt = (i) => ({ halfX: (ew / 2) * shrink(i / courses), halfZ: (ns / 2) * shrink(i / courses) });
-  const ring = (i, size, y) => squareRing(size.halfX, size.halfZ, y).map((p) => p.add(V(x, 0, z)));
+  const sizeAt = (i) => ({ halfX: corbelHalf(ew / 2, top, i / courses), halfZ: corbelHalf(ns / 2, top, i / courses) });
+  const ring = (size, y) => squareRing(size.halfX, size.halfZ, y).map((p) => p.add(V(x, 0, z)));
 
   for (let i = 0; i < courses; i++) {
     const size = sizeAt(i);
@@ -139,11 +147,11 @@ export function corbelledRoom(layer, { x, z, floor, ew, ns, height, courses, top
     const y1 = floor + (height * (i + 1)) / courses;
     const edge = i === 0 || i === courses - 1;
     const opts = edge ? { k } : { fine: true, k: k * 0.7 };
-    const low = ring(i, size, y0);
-    const high = ring(i, size, y1);
+    const low = ring(size, y0);
+    const high = ring(size, y1);
     if (i === 0) layer.poly(low, true, opts); // later courses start on the ring the course below stepped to
     low.forEach((p, c) => layer.seg(p, high[c], opts));
-    layer.poly(ring(i + 1, sizeAt(i + 1), y1), true, opts); // the step: the next course starts further in
+    layer.poly(ring(sizeAt(i + 1), y1), true, opts); // the step: the next course starts further in
   }
   return (y) => sizeAt(Math.min(courses, Math.max(0, ((y - floor) / height) * courses)));
 }

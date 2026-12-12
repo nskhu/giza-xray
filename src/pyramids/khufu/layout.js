@@ -6,7 +6,7 @@ const rad = (deg) => (deg * Math.PI) / 180;
  * Resolve every key point of the interior from the survey figures.
  * Pure function: no scene objects, so it can be unit-tested.
  *
- * @param {typeof import('../data/survey.js').SURVEY} S
+ * @param {typeof import('./survey.js').SURVEY} S
  */
 export function computeLayout(S) {
   const { halfBase, height } = S.pyramid;

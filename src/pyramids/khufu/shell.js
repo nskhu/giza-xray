@@ -1,5 +1,6 @@
 import { V, squareRing } from '../../geometry/frames.js';
 import { faceColor, translucentFaces } from '../../geometry/faces.js';
+import { courseRings } from '../../geometry/courses.js';
 import { courseHeights } from './courses.js';
 
 const ring = (half, y) => squareRing(half, half, y);
@@ -35,8 +36,5 @@ export function buildShell({ shell, courses }, S) {
     topCourse: S.pyramid.topCourse,
     height: H,
   });
-  heights.slice(0, -1).forEach((y, i) => {
-    const fifth = (i + 1) % 5 === 0;
-    courses.poly(ring(half(y), y), true, { fine: !fifth, k: fifth ? 0.14 : 0.3 });
-  });
+  courseRings(courses, heights.slice(0, -1), (y) => ring(half(y), y));
 }

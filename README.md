@@ -34,7 +34,7 @@ Built with three.js and Vite. The model is generated from measured figures, not 
 src/pyramids/ one folder per pyramid: its survey figures, each tagged with its source and
               confidence, and the code that turns them into geometry (khufu, djoser, bent)
 src/session.js shows one pyramid on the shared stage, and removes it again on switching
-src/geometry/ line primitives (tubes, boxes, wall courses)
+src/geometry/ line primitives, faint faces, course levels, ground grid, corbelled rooms
 src/render/   renderer, glow and level of detail
 src/camera/   animated fly-to between places
 src/ui/       control panel and labels

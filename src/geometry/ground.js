@@ -5,10 +5,10 @@ import { V } from './frames.js';
  * the size that suits them.
  *
  * @param {import('./Layer.js').Layer} layer
- * @param {{ radius?: number, cell?: number, depth?: number }} [size] half-width of the square, grid cell and the
+ * @param {{ radius: number, cell: number, depth: number }} size half-width of the square, grid cell and the
  *   depth of the bedrock block, all in metres
  */
-export function plateauGrid(layer, { radius = 190, cell = 19, depth = 50 } = {}) {
+export function plateauGrid(layer, { radius, cell, depth }) {
   const fade = (x, z) => Math.max(0, 1 - Math.hypot(x, z) / (radius * 1.15));
   for (let g = -radius; g <= radius + 0.1; g += cell) {
     for (let t = -radius; t < radius; t += cell) {

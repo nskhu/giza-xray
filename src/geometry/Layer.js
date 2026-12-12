@@ -34,7 +34,12 @@ export class Layer {
     bucket.col.push(r * k, g * k, blue * k, r * k, g * k, blue * k);
   }
 
-  /** Connect consecutive points, optionally closing the loop. */
+  /**
+   * Connect consecutive points, optionally closing the loop.
+   * @param {import('three').Vector3[]} points
+   * @param {boolean} closed
+   * @param {{ fine?: boolean, k?: number }} [opts] as for `seg`
+   */
   poly(points, closed, opts) {
     const last = closed ? points.length : points.length - 1;
     for (let i = 0; i < last; i++) this.seg(points[i], points[(i + 1) % points.length], opts);

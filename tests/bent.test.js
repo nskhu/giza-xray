@@ -94,6 +94,18 @@ describe('Bent Pyramid west system', () => {
   });
 });
 
+describe('Bent Pyramid passages', () => {
+  it('keeps the bends and feet of both descents inside the pyramid', () => {
+    const P = computeProfile();
+    const N = computeNorth();
+    const W = computeWest();
+    for (const p of [N.bend, N.levelStart, N.levelEnd, W.bend, W.foot, W.galleryEnd]) {
+      expect(Math.abs(p.x), JSON.stringify(p)).toBeLessThan(P.halfAt(p.y));
+      expect(Math.abs(p.z), JSON.stringify(p)).toBeLessThan(P.halfAt(p.y));
+    }
+  });
+});
+
 describe('Bent Pyramid connecting passage and satellite', () => {
   it('runs from the gallery, between the two slabs, down into the lower chamber vault', () => {
     const W = computeWest();

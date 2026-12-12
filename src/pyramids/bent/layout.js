@@ -1,3 +1,4 @@
+import { corbelHalf } from '../../geometry/builders.js';
 import { SURVEY } from './survey.js';
 
 const rad = (degrees) => (degrees * Math.PI) / 180;
@@ -90,7 +91,7 @@ export function computeConnecting(S = SURVEY) {
   const y = north.chamber.floor + S.connecting.exitHeight;
   // The corbelled wall steps in course by course: the exit lies on the wall of the course that contains it.
   const course = Math.floor((S.connecting.exitHeight / c.peak) * c.courses) / c.courses;
-  const half = (c.ns / 2) * (1 - (1 - c.top) * course);
+  const half = corbelHalf(c.ns / 2, c.top, course);
   return { from: { x: west.between, y: west.foot.y, z: 0 }, to: { x: west.between, y, z: half } };
 }
 

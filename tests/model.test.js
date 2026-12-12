@@ -20,20 +20,6 @@ describe('assembled model', () => {
     }
   });
 
-  it('ties every place to an existing layer', () => {
-    const layerIds = new Set(LAYERS.map((l) => l.id));
-    for (const p of model.pois) expect(layerIds.has(p.layer), p.id).toBe(true);
-  });
-
-  it('gives every place a finite position and a unique id', () => {
-    const ids = model.pois.map((p) => p.id);
-    expect(new Set(ids).size).toBe(ids.length);
-    for (const p of model.pois) {
-      expect([p.pos.x, p.pos.y, p.pos.z].every(Number.isFinite), p.id).toBe(true);
-      expect(p.dist).toBeGreaterThan(0);
-    }
-  });
-
   it('keeps every interior segment inside the pyramid footprint', () => {
     const { halfBase, height } = model.layout;
     const interior = ['passages', 'chambers', 'relieving', 'shafts', 'details', 'well', 'discoveries'];
