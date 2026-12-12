@@ -23,7 +23,7 @@ const ellipse = (rx, ry, n = 16) =>
 export function doorSpec(S) {
   const { door, marks } = S.details;
   const back = door.thickness;
-  return { front: 0, back, secondStone: back + door.gapBehind, marksAt: back + marks.lineAt };
+  return { front: 0, back, secondStone: back + door.gapBehind, marksAt: back + marks.lineStart };
 }
 
 /**
@@ -50,6 +50,7 @@ export function cartouchePlacements(S, L) {
         z: northWall ? min.z + G.inset : max.z - G.inset,
         width: G.size[0],
         height: G.size[1],
+        variant: northWall ? 0 : 1, // the two walls carry different crew names
       });
     }
   }
@@ -113,59 +114,73 @@ function secondStone({ shafts }, run, t, { slab: size, crackAmplitude }) {
   shafts.poly(zigzag, false, { fine: true, k: 1.4 });
 }
 
-/** The red line and three red figures Djedi saw on the floor between the two stones. */
-function redMarks({ details }, run, t0, M, floorU) {
-  const line = t0 + M.lineAt;
-  for (const dt of [0, 0.004]) {
-    details.seg(run.at(line + dt, -M.lineLength / 2, floorU), run.at(line + dt, M.lineLength / 2, floorU), {
+/**
+ * What Djedi saw between the two stones: a red line along the shaft beside the right-hand wall, a black mark where
+ * it meets the second stone, and three red figures between the line and the wall, at about 45 degrees to it.
+ */
+function redMarks({ details }, run, t0, spec, M, floorU) {
+  const start = t0 + spec.marksAt;
+  const end = t0 + spec.secondStone;
+  for (const ds of [0, 0.004]) {
+    details.seg(run.at(start, M.lineS + ds, floorU), run.at(end, M.lineS + ds, floorU), { fine: true, k: 2.6 });
+  }
+  const b = M.blackMark;
+  details.poly(
+    [
+      [-b, -b / 2],
+      [0, -b / 2],
+      [0, b / 2],
+      [-b, b / 2],
+    ].map(([dt, ds]) => run.at(end + dt, M.lineS + ds, floorU)),
+    true,
+    { fine: true, k: 1.6 },
+  );
+  const a = (M.angle * Math.PI) / 180;
+  const [dt, ds] = [Math.cos(a), Math.sin(a)];
+  for (let i = 0; i < M.figures; i++) {
+    const t = start + M.figureSpacing * (i + 0.5);
+    const along = (f) => run.at(t + f * M.figureLength * dt, M.figureS + f * M.figureLength * ds, floorU);
+    details.seg(along(0), along(1), { fine: true, k: 2.6 });
+    // a short cross stroke makes each figure read as a sign rather than a tick
+    const mid = [t + 0.5 * M.figureLength * dt, M.figureS + 0.5 * M.figureLength * ds];
+    details.seg(run.at(mid[0] - 0.008, mid[1] - 0.008, floorU), run.at(mid[0] + 0.008, mid[1] + 0.008, floorU), {
       fine: true,
       k: 2.6,
     });
   }
-  const a = (M.angle * Math.PI) / 180;
-  for (let i = 0; i < M.figures; i++) {
-    const s = (i - (M.figures - 1) / 2) * 0.045;
-    const base = run.at(line + 0.04, s, floorU);
-    const tip = run.at(line + 0.04 + M.figureLength * Math.cos(a), s + M.figureLength * Math.sin(a), floorU);
-    details.seg(base, tip, { fine: true, k: 2.6 });
-    // a short cross stroke makes each figure read as a sign rather than a tick
-    details.seg(
-      run.at(
-        line + 0.04 + 0.5 * M.figureLength * Math.cos(a) - 0.008,
-        s + 0.5 * M.figureLength * Math.sin(a) - 0.008,
-        floorU,
-      ),
-      run.at(
-        line + 0.04 + 0.5 * M.figureLength * Math.cos(a) + 0.008,
-        s + 0.5 * M.figureLength * Math.sin(a) + 0.008,
-        floorU,
-      ),
-      { fine: true, k: 2.6 },
-    );
-  }
 }
 
 /**
- * Where the "Friends of Khufu" gang inscription goes: on the ceiling of the top relieving chamber, towards its
- * south-west corner. Pure, so it can be tested against the chamber bounds.
+ * Where the "Friends of Khufu" gang inscription goes: on the south slope of the gabled roof of the top relieving
+ * chamber, towards its west end. Pure, so it can be tested against the roof. `start` is how far up the slope,
+ * in metres from the eave, the inscription begins.
  */
 export function inscriptionPlacement(S, L) {
   const I = S.details.inscription;
-  const { floor, ceiling, pad } = L.relieving[I.chamber];
+  const { ceiling, pad } = L.relieving[I.chamber];
   const { min, max } = L.kings;
+  const rise = S.relieving.gableRise;
+  const run = (max.z - min.z) / 2;
+  const slopeLength = Math.hypot(rise, run);
+  const dir = { y: rise / slopeLength, z: -run / slopeLength }; // unit vector up the south slope
   const height = I.width / SIGN_WIDTH;
+  const x = min.x - pad + I.westMargin;
+  const mid = I.slopeOffset + height / 2;
   return {
-    floor,
-    y: ceiling - I.inset,
-    x: min.x - pad + I.westMargin,
-    z: max.z - I.southMargin,
+    x,
     width: I.width,
     height,
+    start: I.slopeOffset,
+    slopeLength,
+    inset: I.inset,
+    eave: { y: ceiling, z: max.z },
+    dir,
+    center: V(x + I.width / 2, ceiling + dir.y * mid - I.inset, max.z + dir.z * mid),
   };
 }
 
-// The inscription as drawn in Gantenbrink-style line art, in a box SIGN_WIDTH wide and 1 tall: a standing figure
-// with raised arms, a bird, a staff, three strokes, then a bar and a sideways cartouche with two small signs.
+// The inscription as line art, in a box SIGN_WIDTH wide and 1 tall: a standing figure with raised arms, a bird,
+// a staff, three strokes, then a bar and a sideways cartouche with two small signs.
 const SIGN_WIDTH = 4.2;
 const SIGNS = [
   [
@@ -223,11 +238,14 @@ const SIGNS = [
   ],
 ];
 
-/** The gang inscription: a line of red signs under the ceiling, reading west to east. */
-function inscription({ details }, { y, x, z, height }) {
+/** The gang inscription: a line of red signs on the roof slope, reading west to east as seen from inside. */
+function inscription({ details }, { x, height, start, eave, dir, inset }) {
   const k = height; // metres per unit of the sign box
-  // Seen from inside the chamber, looking up with north at the top, east is on the left: mirror so it reads west to east.
-  const at = (a, b) => V(x + (SIGN_WIDTH - a) * k, y, z - b * k);
+  // Facing the south slope from inside, east is on the left: mirror so the signs read as in the photograph.
+  const at = (a, b) => {
+    const along = start + b * k;
+    return V(x + (SIGN_WIDTH - a) * k, eave.y + dir.y * along - inset, eave.z + dir.z * along);
+  };
   for (const stroke of SIGNS) {
     details.poly(
       stroke.map(([a, b]) => at(a, b)),
@@ -240,7 +258,7 @@ function inscription({ details }, { y, x, z, height }) {
 }
 
 /** A cartouche on a wall: an oval with a bar at the base and three glyph strokes inside. */
-function cartouche({ details }, { x, y, z, width, height }) {
+function cartouche({ details }, { x, y, z, width, height, variant }) {
   const cy = y + height / 2;
   details.poly(
     ellipse(width / 2, height / 2).map(([dx, dy]) => V(x + dx, cy + dy, z)),
@@ -248,6 +266,20 @@ function cartouche({ details }, { x, y, z, width, height }) {
     { fine: true, k: 2.2 },
   );
   details.seg(V(x - width * 0.7, y, z), V(x + width * 0.7, y, z), { fine: true, k: 2.2 });
+  if (variant === 1) {
+    // the other crew name: two upright strokes under a bar
+    for (const dx of [-0.14, 0.14]) {
+      details.seg(V(x + width * dx, cy - 0.3 * height, z), V(x + width * dx, cy + 0.15 * height, z), {
+        fine: true,
+        k: 1.8,
+      });
+    }
+    details.seg(V(x - width * 0.3, cy + 0.28 * height, z), V(x + width * 0.3, cy + 0.28 * height, z), {
+      fine: true,
+      k: 1.8,
+    });
+    return;
+  }
   for (const [dy, half] of [
     [0.2, 0.28],
     [0, 0.38],
@@ -275,7 +307,7 @@ export function buildDetails(layers, S, L) {
   fittings(layers, south, south.length, D.door.thickness, D.door.fitting, D.door.loopRadius, floorU);
   drillHole(layers, south, south.length, D.door.thickness, D.door);
   secondStone(layers, south, south.length + spec.secondStone, D.door);
-  redMarks(layers, south, south.length + spec.back, D.marks, floorU);
+  redMarks(layers, south, south.length, spec, D.marks, floorU);
 
   // North door: reported only (no robot has seen it), so just a plain slab with no fittings.
   const north = runFrame(...routes.queensNorth.slice(3));

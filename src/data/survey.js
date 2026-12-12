@@ -182,12 +182,23 @@ export const SURVEY = frozen({
       loopRadius: 0.006, // [R] Djedi saw the rods' back ends curled into small loops
       crackAmplitude: 0.012, // [E] R: the second stone is cracked
     }),
-    // [R] Djedi found a thick red line and three red figures at about 45 degrees to it, in the gap.
-    marks: frozen({ lineAt: 0.06, lineLength: 0.14, figures: 3, figureLength: 0.03, angle: 45 }), // [E]
+    // [R] Djedi: a red line runs along the shaft, parallel to the right-hand wall, from just behind the first stone to
+    // the base of the second, with a black mark where it meets that stone. Three red figures lie between the line and
+    // the wall, at about 45 degrees to it. Only the layout is reported; every size here is estimated.
+    marks: frozen({
+      lineStart: 0.01,
+      lineS: 0.03,
+      figures: 3,
+      figureLength: 0.03,
+      figureSpacing: 0.045,
+      figureS: 0.06,
+      angle: 45,
+      blackMark: 0.012,
+    }), // [E]
     // [V] Khufu's name appears more than a dozen times, mostly in the upper chambers; positions are not published.
     graffiti: frozen({
-      chambers: [3, 4], // [V] Lady Arbuthnot's and Campbell's Chambers (index from the lowest)
-      perChamber: 6, // [E]
+      chambers: [1, 2, 3, 4], // [R] Wellington's, Nelson's, Lady Arbuthnot's and Campbell's Chambers (index from the lowest); none is reported in Davison's
+      perChamber: 5, // [E] Roth counts 19 inscribed blocks in all, in three crew names; north and south walls carry different names
       size: [0.13, 0.32], // [E] cartouche width and height
       clearance: 0.22, // [E]
       clearanceJitter: 0.12, // [E]
@@ -195,9 +206,9 @@ export const SURVEY = frozen({
       inset: 0.01,
       seed: 1837,
     }),
-    // [V] The gang inscription "Friends of Khufu" is painted on the south ceiling of the top chamber, towards its
+    // [V] The gang inscription "Friends of Khufu" is painted on the south slope of the top chamber's gabled roof, towards its
     // west end: a line of signs ending in a sideways cartouche. Its size and exact spot are not published.
-    inscription: frozen({ chamber: 4, width: 1.0, westMargin: 0.9, southMargin: 0.9, inset: 0.01 }), // [E]
+    inscription: frozen({ chamber: 4, width: 1.0, westMargin: 0.9, slopeOffset: 0.3, inset: 0.01 }), // [E]
   }),
 
   // Detected by muon imaging; positions are approximate by nature.

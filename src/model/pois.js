@@ -83,7 +83,7 @@ export function buildPois(S, L) {
     {
       id: 'friends',
       name: 'Friends of Khufu',
-      pos: V(insc.x + insc.width / 2, insc.y, insc.z - insc.height / 2),
+      pos: insc.center,
       dist: 1.6,
     },
     { id: 'well', name: 'Well Shaft', pos: wellRoute(S, L).grotto, dist: 14 },

@@ -99,9 +99,14 @@ describe('small details', () => {
   const { door, marks } = SURVEY.details;
   const spec = doorSpec(SURVEY);
 
-  it('keeps the red marks in the gap between the two stones', () => {
+  it('keeps the red marks in the gap between the two stones, between the line and the wall', () => {
+    const a = (marks.angle * Math.PI) / 180;
+    const half = SURVEY.shafts.queens.section / 2;
     expect(spec.marksAt).toBeGreaterThan(spec.back);
-    expect(spec.marksAt + marks.figureLength).toBeLessThan(spec.secondStone);
+    const lastEnd = spec.marksAt + marks.figureSpacing * (marks.figures - 0.5) + marks.figureLength * Math.cos(a);
+    expect(lastEnd).toBeLessThan(spec.secondStone);
+    expect(marks.lineS).toBeLessThan(marks.figureS); // the figures lie on the wall side of the line
+    expect(marks.figureS + marks.figureLength * Math.sin(a)).toBeLessThan(half);
     expect(door.drillRadius * 2).toBeLessThan(door.slab / 4);
   });
 
@@ -152,16 +157,18 @@ describe('blocked storage', () => {
 });
 
 describe('Friends of Khufu inscription', () => {
-  it('lies under the ceiling of the top chamber, inside its walls', () => {
+  it('lies on the south slope of the top chamber roof, inside its walls', () => {
     const L = computeLayout(SURVEY);
     const p = inscriptionPlacement(SURVEY, L);
     const { min, max } = L.kings;
-    const { ceiling, floor, pad } = L.relieving[SURVEY.details.inscription.chamber];
-    expect(p.y).toBeLessThan(ceiling);
-    expect(p.y).toBeGreaterThan(floor);
+    const { ceiling, pad } = L.relieving[SURVEY.details.inscription.chamber];
     expect(p.x).toBeGreaterThan(min.x - pad);
     expect(p.x + p.width).toBeLessThan(max.x + pad);
-    expect(p.z).toBeLessThan(max.z);
-    expect(p.z - p.height).toBeGreaterThan(min.z);
+    expect(p.start).toBeGreaterThan(0);
+    expect(p.start + p.height).toBeLessThan(p.slopeLength); // below the ridge
+    expect(p.center.y).toBeGreaterThan(ceiling);
+    expect(p.center.y).toBeLessThan(ceiling + SURVEY.relieving.gableRise);
+    expect(p.center.z).toBeGreaterThan((min.z + max.z) / 2); // the south half
+    expect(p.center.z).toBeLessThan(max.z);
   });
 });
