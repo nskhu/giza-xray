@@ -121,6 +121,7 @@ function showFailure(error) {
   console.error(error);
   document.getElementById('stage')?.replaceChildren();
   document.getElementById('panel')?.replaceChildren();
+  document.getElementById('labels')?.replaceChildren();
   showError('Something went wrong while building the model. Please reload the page.');
 }
 

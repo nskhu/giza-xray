@@ -20,7 +20,7 @@ export const SURVEY = frozen({
   }),
   centralShaft: frozen({
     section: 7, // [M] W, A: about 7 m square
-    depth: 28, // [M] W, A: about 28 m deep, at the centre of the pyramid ([E] for the exact position)
+    depth: 28, // [M] W, A: about 28 m deep
   }),
   burialChamber: frozen({
     length: 3, // [E] O: about 3 m (east-west), a granite vault of four courses at the foot of the shaft
@@ -36,7 +36,8 @@ export const SURVEY = frozen({
   }),
   easternShafts: frozen({
     count: 11, // [M] W, O: eleven shafts of the royal family tombs
-    depth: 32, // [M] W, O (one section of W says 33 m)
+    // One section of W says 33 m.
+    depth: 32, // [M] W, O
     x: 36, // [E] east of the central shaft, in the eastern extension; position not published
     zSpan: 60, // [E] spread along a north-south line
     section: 1, // [E]

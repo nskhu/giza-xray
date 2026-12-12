@@ -1,7 +1,7 @@
-/** Which pyramid and which place the URL asks for, e.g. `?pyramid=djoser#burial-chamber`. */
-export const PYRAMID_PARAM = 'pyramid';
+const PYRAMID_PARAM = 'pyramid';
 
 /**
+ * Which pyramid and which place the URL asks for, e.g. `?pyramid=djoser#burial`.
  * @param {string} search location.search
  * @param {string} hash location.hash
  * @param {string[]} ids known pyramid ids

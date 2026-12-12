@@ -24,7 +24,7 @@ Then open the address it prints. Node 20.19+ (or 22.12+). It runs entirely in th
 
 - Drag to orbit, right-drag to pan, scroll to zoom towards the cursor.
 - Switch layers on and off, or jump to a place, from the panel. Labels in the scene are clickable too.
-- Add a place to the address, like `#kings` or `#queens`, to open it directly. `Esc` or `Home` returns to the overview.
+- Add a place to the address, like `#kings` or `#queens`, to open it directly, or `?pyramid=djoser#burial` for the Step Pyramid. `Esc` or `Home` returns to the overview.
 
 ## How it works
 

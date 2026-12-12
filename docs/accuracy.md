@@ -60,13 +60,13 @@ The second model is much simpler, because far fewer interior dimensions are publ
 (citing Lehner, Verner and Lauer), odysseyadventures.ca and ancientegyptonline.co.uk. I could not reach Lauer,
 Firth and Quibell, or Verner themselves.
 
-| Detail         | What is known                                                                | What is estimated                                                           |
-| -------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| The six steps  | Six steps, 62.5 m high (some say 60 m), 121 m east-west by 109 m north-south | The height and set-back of each step; the faces are drawn upright           |
-| Central shaft  | About 7 m square and 28 m deep                                               | Its exact position, taken as the centre                                     |
-| Burial chamber | A granite vault at the foot of the shaft, closed by a plug of about 3.5 t    | Its size (about 3 by 1.7 by 1.7 m; sources disagree); the plug is not drawn |
-| Entrance       | A stair from the north, then a tunnel about 10 m down, about 1.2 m wide      | Its length, angle and exact join to the shaft                               |
-| Eastern shafts | Eleven shafts about 32 m deep, ending in galleries that run west             | Their section, position and spacing, and the gallery length                 |
+| Detail         | What is known                                                                | What is estimated                                                                                                                           |
+| -------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| The six steps  | Six steps, 62.5 m high (some say 60 m), 121 m east-west by 109 m north-south | The height and set-back of each step; the faces are drawn upright                                                                           |
+| Central shaft  | About 7 m square and 28 m deep                                               | Its exact position, taken as the centre                                                                                                     |
+| Burial chamber | A granite vault at the foot of the shaft, closed by a plug of about 3.5 t    | Its size (about 3 by 1.7 by 1.7 m; sources disagree); the plug is not drawn                                                                 |
+| Entrance       | A stair from the north, then a tunnel                                        | How deep it goes (about 10 m) and how wide it is (about 1.2 m), from one non-academic source; its length, angle and exact join to the shaft |
+| Eastern shafts | Eleven shafts about 32 m deep, ending in galleries that run west             | Their section, position and spacing, and the gallery length                                                                                 |
 
 Left out because no size or position was found: the blue-tiled chambers, the South Tomb, the Great Pit, the
 roughly 6 km of other galleries and the enclosure wall.

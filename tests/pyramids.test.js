@@ -27,6 +27,16 @@ describe.each(PYRAMIDS.map((p) => [p.id, p]))('pyramid module: %s', (_id, pyrami
     expect(pyramid.home.direction).toHaveLength(3);
   });
 
+  it('starts the camera above ground and keeps every place within the zoom limit', () => {
+    const { target, direction, distance } = pyramid.home;
+    const camera = target.map((v, i) => v + direction[i] * distance);
+    expect(camera.every(Number.isFinite)).toBe(true);
+    expect(camera[1]).toBeGreaterThan(0);
+    const model = pyramid.build();
+    for (const poi of model.pois) expect(poi.dist).toBeLessThanOrEqual(distance * 2.7);
+    model.dispose();
+  });
+
   it('builds a model with the shape the viewer expects', () => {
     const model = pyramid.build();
     expect(model.layers.map((l) => l.id)).toEqual(pyramid.layers.map((l) => l.id));

@@ -43,11 +43,14 @@ function buildPois(S, tiers, U) {
   const top = tiers.at(-1);
   const d = S.centralShaft.depth;
   const east = S.easternShafts;
+  // Put the label on the stone: the north face at this height belongs to the tier that contains it.
+  const stepsY = top.y1 * 0.6;
+  const faceAt = (y) => tiers.find((t) => t.y1 >= y) ?? top;
   return [
     {
       id: 'steps',
       name: 'The Six Steps',
-      pos: V(0, top.y1 * 0.6, -tiers[0].halfZ),
+      pos: V(0, stepsY, -faceAt(stepsY).halfZ),
       dist: 120,
       major: true,
       layer: 'shell',

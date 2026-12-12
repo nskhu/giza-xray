@@ -60,6 +60,8 @@ export function mountPyramid(env, pyramid, { place = '' } = {}) {
   stage.controls.autoRotate = autoRotate;
   stage.camera.position.copy(home.target).addScaledVector(home.direction, home.distance);
   stage.controls.target.copy(home.target);
+  // Zoom-out limit follows the model's size, so a small pyramid cannot be lost in the distance.
+  stage.controls.maxDistance = pyramid.home.distance * 2.7;
   stage.invalidate();
 
   function goto(id, { instant = false } = {}) {
