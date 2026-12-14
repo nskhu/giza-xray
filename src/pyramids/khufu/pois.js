@@ -56,7 +56,7 @@ export function buildPois(S, L) {
     },
     { id: 'ascending', name: 'Ascending Passage', pos: mid(L.junction, L.galleryFoot), dist: 20 },
     { id: 'gallery', name: 'Grand Gallery', pos: mid(L.galleryFoot, L.galleryTop).add(V(0, 4, 0)), dist: 30 },
-    { id: 'queens', name: "Queen's Chamber", pos: V(0, L.queens.floor + 2.5, 0), dist: 11 },
+    { id: 'queens', name: "Queen's Chamber", pos: V(0, L.queens.floor + 2.5, 0), dist: 11, major: true },
     { id: 'door', name: "Gantenbrink's Door", pos: doorAt, dist: 0.8 },
     {
       id: 'behindDoor',
