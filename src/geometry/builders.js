@@ -133,25 +133,41 @@ export const corbelHalf = (half, top, t) => half * (1 - (1 - top) * t);
  *
  * @param {import('./Layer.js').Layer} layer
  * @param {{ x: number, z: number, floor: number, ew: number, ns: number, height: number, courses: number,
- *   top: number, k?: number }} room centre, floor level, floor size, height, number of courses and the width of the
+ *   top: number, spring?: number, k?: number }} room centre, floor level, floor size, height, number of courses and the width of the
  *   top as a fraction of the floor
  * @returns {(y: number) => { halfX: number, halfZ: number }}
  */
-export function corbelledRoom(layer, { x, z, floor, ew, ns, height, courses, top, k = 1 }) {
+export function corbelledRoom(layer, { x, z, floor, ew, ns, height, courses, top, spring = 0, k = 1 }) {
   const sizeAt = (i) => ({ halfX: corbelHalf(ew / 2, top, i / courses), halfZ: corbelHalf(ns / 2, top, i / courses) });
   const ring = (size, y) => squareRing(size.halfX, size.halfZ, y).map((p) => p.add(V(x, 0, z)));
 
+  // The vertical walls retain their full width up to the springing of the vault.
+  const rise = height - spring;
+  if (spring > 0) {
+    const base = ring(sizeAt(0), floor);
+    const first = ring(sizeAt(0), floor + spring);
+    layer.poly(base, true, { k });
+    base.forEach((p, i) => layer.seg(p, first[i], { k }));
+    layer.poly(first, true, { k });
+  }
   for (let i = 0; i < courses; i++) {
-    const size = sizeAt(i);
-    const y0 = floor + (height * i) / courses;
-    const y1 = floor + (height * (i + 1)) / courses;
+    const size = sizeAt(spring > 0 ? i + 1 : i);
+    const y0 = floor + spring + (rise * i) / courses;
+    const y1 = floor + spring + (rise * (i + 1)) / courses;
     const edge = i === 0 || i === courses - 1;
     const opts = edge ? { k } : { fine: true, k: k * 0.7 };
     const low = ring(size, y0);
     const high = ring(size, y1);
-    if (i === 0) layer.poly(low, true, opts); // later courses start on the ring the course below stepped to
+    if (spring > 0) {
+      const outer = ring(sizeAt(i), y0);
+      outer.forEach((p, c) => layer.seg(p, low[c], opts));
+    }
+    if (i === 0 || spring > 0) layer.poly(low, true, opts);
     low.forEach((p, c) => layer.seg(p, high[c], opts));
-    layer.poly(ring(sizeAt(i + 1), y1), true, opts); // the step: the next course starts further in
+    layer.poly(spring > 0 ? high : ring(sizeAt(i + 1), y1), true, opts);
   }
-  return (y) => sizeAt(Math.min(courses, Math.max(0, ((y - floor) / height) * courses)));
+  return (y) => {
+    const index = ((y - floor - spring) / rise) * courses;
+    return sizeAt(Math.min(courses, Math.max(0, spring > 0 ? Math.ceil(index) : index)));
+  };
 }

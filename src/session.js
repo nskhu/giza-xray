@@ -1,5 +1,6 @@
 import { Vector3 } from 'three';
 import { CAMERA } from './config.js';
+
 import { DEFAULT_PYRAMID, PYRAMIDS } from './pyramids/index.js';
 import { routeUrl } from './route.js';
 import { layerVisibility } from './settings.js';
@@ -40,6 +41,7 @@ export function mountPyramid(env, pyramid, { place = '' } = {}) {
   const { stage, flight, settings, persist, reducedMotion, panelRoot, labelsRoot, onSwitch } = env;
   const model = pyramid.build();
   const visible = layerVisibility(settings, pyramid);
+  const explorer = pyramid.createExplorer?.(model, stage);
 
   for (const layer of model.layers) {
     layer.group.visible = visible[layer.id] !== false;
@@ -49,11 +51,12 @@ export function mountPyramid(env, pyramid, { place = '' } = {}) {
 
   const home = {
     target: new Vector3(...pyramid.home.target),
-    distance: pyramid.home.distance,
+    distance: pyramid.home.distance * (explorer ? Math.max(1, 1.28 / stage.camera.aspect) : 1),
     direction: new Vector3(...pyramid.home.direction).normalize(),
   };
   const places = new Map(model.pois.map((p) => [p.id, p]));
   let currentPlace = null;
+  let currentLod;
 
   announce(pyramid);
   // Reduced motion overrides the saved preference for this visit without overwriting it.
@@ -62,15 +65,20 @@ export function mountPyramid(env, pyramid, { place = '' } = {}) {
   stage.camera.position.copy(home.target).addScaledVector(home.direction, home.distance);
   stage.controls.target.copy(home.target);
   // Zoom-out limit follows the model's size, so a small pyramid cannot be lost in the distance.
-  stage.controls.maxDistance = pyramid.home.distance * CAMERA.zoomOut;
+  stage.controls.maxDistance = home.distance * CAMERA.zoomOut;
   stage.invalidate();
 
   function goto(id, { instant = false } = {}) {
     const target = id ? places.get(id) : null;
     if (id && !target) return;
     currentPlace = id;
-    if (target) flight.to(target.pos, target.dist, undefined, { instant });
-    else flight.to(home.target, home.distance, home.direction, { instant });
+    if (target) {
+      panel.reveal(target);
+      const scale = explorer ? Math.max(1, 0.95 / stage.camera.aspect) : 1;
+      flight.to(target.pos, target.dist * scale, target.direction, { instant });
+    } else flight.to(home.target, home.distance, home.direction, { instant });
+    if (currentLod) explorer?.applyLod(currentLod, settings.weight, target);
+    stage.invalidate();
     panel.setCurrent(id);
     history.replaceState(
       null,
@@ -79,8 +87,20 @@ export function mountPyramid(env, pyramid, { place = '' } = {}) {
     );
   }
 
-  const labels = createLabels(labelsRoot, model.pois, goto, (id) => visible[id] !== false);
+  const labels = createLabels(
+    labelsRoot,
+    model.pois,
+    goto,
+    (id, poi) => visible[id] !== false && (!explorer || explorer.includes(poi.pos)),
+  );
   labels.setVisible(settings.labels);
+
+  // A label can slide under the cursor during zoom. Keep delivering wheel input to OrbitControls.
+  function zoomOverLabel(event) {
+    const canvas = stage.controls.domElement;
+    if (!canvas.dispatchEvent(new WheelEvent('wheel', event))) event.preventDefault();
+  }
+  labelsRoot.addEventListener('wheel', zoomOverLabel, { passive: false });
 
   const panel = createPanel(panelRoot, {
     pyramid,
@@ -88,6 +108,7 @@ export function mountPyramid(env, pyramid, { place = '' } = {}) {
     layers: pyramid.layers,
     pois: model.pois,
     settings: { ...settings, autoRotate, layers: visible },
+    explorer,
     on: {
       pyramid: onSwitch,
       layer(id, on) {
@@ -134,15 +155,19 @@ export function mountPyramid(env, pyramid, { place = '' } = {}) {
     },
     /** Set each layer's line opacity from the current camera distance. */
     applyLod(lod) {
-      for (const layer of model.layers) layer.applyLod(lod, settings.weight);
+      currentLod = lod;
+      if (explorer) explorer.applyLod(lod, settings.weight, places.get(currentPlace));
+      else for (const layer of model.layers) layer.applyLod(lod, settings.weight);
     },
     updateLabels() {
-      labels.update(stage.camera, stage.size.width, stage.size.height);
+      labels.update(stage.camera, stage.size.width, stage.size.height, stage.controls.target);
     },
     dispose() {
       flight.cancel();
+      explorer?.clear();
       for (const layer of model.layers) stage.scene.remove(layer.group);
       stage.unregisterLineMaterials(model.materials);
+      labelsRoot.removeEventListener('wheel', zoomOverLabel);
       labels.destroy();
       panel.destroy();
       model.dispose();

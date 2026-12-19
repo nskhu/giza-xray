@@ -1,5 +1,6 @@
 import { SLIDERS } from '../config.js';
 import { h } from './dom.js';
+import { createExplorerPanel, inspect } from './explorer.js';
 
 /**
  * Builds the control panel. All state changes are reported through callbacks;
@@ -10,8 +11,9 @@ import { h } from './dom.js';
  *   pyramid: { id: string, name: string, subtitle: string },
  *   pyramids: { id: string, name: string }[],
  *   layers: { id: string, name: string, color: string }[],
- *   pois: { id: string, name: string }[],
+ *   pois: import('../pyramids/types.js').PyramidModel['pois'],
  *   settings: ReturnType<typeof import('../settings.js').loadSettings>,
+ *   explorer?: ReturnType<typeof import('../pyramids/sphinx/explore.js').createExplorer>,
  *   on: {
  *     pyramid: (id: string) => void,
  *     layer: (id: string, visible: boolean) => void,
@@ -23,7 +25,7 @@ import { h } from './dom.js';
  *   },
  * }} options
  */
-export function createPanel(root, { pyramid, pyramids, layers, pois, settings, on }) {
+export function createPanel(root, { pyramid, pyramids, layers, pois, settings, on, explorer: tools }) {
   const toggle = (label, checked, onChange, color = 'var(--accent)') =>
     h(
       'label',
@@ -67,10 +69,21 @@ export function createPanel(root, { pyramid, pyramids, layers, pois, settings, o
 
   const picker = h(
     'select',
-    { id: 'pyramid-select', class: 'picker', 'aria-label': 'Pyramid', onchange: (e) => on.pyramid(e.target.value) },
+    { id: 'pyramid-select', class: 'picker', 'aria-label': 'Monument', onchange: (e) => on.pyramid(e.target.value) },
     pyramids.map((q) => h('option', { value: q.id, selected: q.id === pyramid.id }, q.name)),
   );
 
+  const inputs = Array.from(layerList.querySelectorAll('input'));
+  function setLayer(index, checked) {
+    if (inputs[index].checked === checked) return;
+    inputs[index].checked = checked;
+    on.layer(layers[index].id, checked);
+  }
+  const explorer = tools
+    ? createExplorerPanel({ on: { ...tools, goto: on.goto }, layers, layerList, slider, inputs, setLayer })
+    : null;
+  const inspector = h('aside', { class: 'inspector', hidden: true, 'aria-live': 'polite' });
+  document.body.append(inspector);
   const placeList = h(
     'ul',
     { class: 'list' },
@@ -127,7 +140,8 @@ export function createPanel(root, { pyramid, pyramids, layers, pois, settings, o
     h(
       'div',
       { id: 'panel-body', class: 'body' },
-      pyramids.length > 1 && section('Pyramid', picker),
+      pyramids.length > 1 && section('Monument', picker),
+      explorer?.controls,
       section('Layers', layerList),
       section('Go to', placeList),
       display,
@@ -143,12 +157,27 @@ export function createPanel(root, { pyramid, pyramids, layers, pois, settings, o
   collapse.setAttribute('aria-expanded', String(!root.classList.contains('collapsed')));
 
   return {
-    /** Empty the panel, so the next pyramid can build its own. */
+    reveal(poi) {
+      const index = layers.findIndex((l) => l.id === poi.layer);
+      const layerChanged = !inputs[index].checked;
+      setLayer(index, true);
+      explorer?.reveal(poi, layerChanged);
+      if (matchMedia('(max-width: 640px)').matches) {
+        root.classList.add('collapsed');
+        collapse.setAttribute('aria-expanded', 'false');
+      }
+    },
     destroy() {
+      inspector.remove();
       root.replaceChildren();
     },
     /** Mark the current place in the list (null for overview). */
     setCurrent(id) {
+      inspect(
+        inspector,
+        pois.find((p) => p.id === id),
+        () => on.goto(null),
+      );
       for (const b of root.querySelectorAll('.place')) {
         const current = id ? b.dataset.poi === id : b.classList.contains('home');
         if (current) b.setAttribute('aria-current', 'true');

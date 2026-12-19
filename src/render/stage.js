@@ -125,6 +125,10 @@ export function createStage(container) {
     size,
     start,
     invalidate,
+    setSection(plane) {
+      renderer.clippingPlanes = plane ? [plane] : [];
+      invalidate();
+    },
     registerLineMaterials,
     unregisterLineMaterials,
     dispose,

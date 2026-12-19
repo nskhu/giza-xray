@@ -32,7 +32,8 @@ export const SURVEY = frozen({
     ns: 6.3, // [M] D (E gives 4.30); long axis north-south [E]
     peak: 17.3, // [M] MR, fr (E, D give 17.20): height of the corbel vault
     raise: 6.75, // [M] MR plate 11: floor lies this far above the passage floor
-    courses: 15, // [E] the number of corbel courses is not published
+    courses: 15, // [M] Monnier, JAEA 4 (2020), p. 10
+    spring: 6.3, // [D] total height less the roughly 11 m vault
     top: 0.12, // [E] width of the top of the vault as a fraction of the floor
   }),
   westSystem: frozen({
@@ -46,17 +47,17 @@ export const SURVEY = frozen({
     portcullis: frozen({ thickness: 0.6, slab: 1.6, at: [0.25, 0.75] }), // [E] sizes and places along the gallery
   }),
   connecting: frozen({
-    // [E] route: the sources give no angle. The drawing runs straight from the gallery floor at its south wall, between the
-    // slabs, to the exit: about 83 degrees steep and 6.5 m long. Its position follows the estimated slab positions.
+    // [E] The slope and turn through the south wall are schematic. The route starts between the slabs.
     width: 0.74, // [M] D
     height: 0.92, // [M] D
     exitHeight: 12.6, // [M] D, MR: it ends this far up the lower chamber's vault
   }),
   upperChamber: frozen({
-    ew: 5.26, // [M] E, D (7.97 by 5.26); which way each runs is not published, taken north-south for 7.97 [E]
-    ns: 7.97, // [M] E, D
-    peak: 16.5, // [M] E, D (a 2020 survey is said to give about 14 m)
-    courses: 15, // [E]
+    ew: 5.26, // [M] Monnier & Puchkov, ENiM 9 (2016), long axis north-south
+    ns: 7.97,
+    spring: 3.2, // [M] first overhang above the original floor, same survey
+    peak: 14, // [M] Monnier, JAEA 4 (2020), p. 10, ±0.1 m
+    courses: 15, // [M] photogrammetric count
     top: 0.12, // [E]
   }),
   satellite: frozen({

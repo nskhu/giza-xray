@@ -71,6 +71,9 @@ describe.each(PYRAMIDS.map((p) => [p.id, p]))('pyramid module: %s', (_id, pyrami
       expect(layerIds.has(poi.layer), poi.id).toBe(true);
       expect([poi.pos.x, poi.pos.y, poi.pos.z].every(Number.isFinite), poi.id).toBe(true);
       expect(poi.dist).toBeGreaterThan(0);
+      expect(poi.note, poi.id).toBeTruthy();
+      expect(poi.confidence, poi.id).toBeTruthy();
+      expect(new URL(poi.source).protocol, poi.id).toBe('https:');
     }
     model.dispose();
   });

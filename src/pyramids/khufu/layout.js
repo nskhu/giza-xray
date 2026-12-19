@@ -38,21 +38,17 @@ export function computeLayout(S) {
   // ---- Queen's Chamber ----------------------------------------------------
   const q = S.queens;
   const queensFloor = galleryFoot.y - S.horizontalPassage.stepDrop;
+  // [E] Align the east edge of the doorway with the east wall. The ridge remains at z = 0.
+  const eastWall = axisX + S.passage.width / 2;
   const queens = {
     floor: queensFloor,
-    min: V(-q.eastWest / 2, queensFloor, -q.northSouth / 2),
-    max: V(q.eastWest / 2, queensFloor + q.wallHeight, q.northSouth / 2),
+    centerX: eastWall - q.eastWest / 2,
+    min: V(eastWall - q.eastWest, queensFloor, -q.northSouth / 2),
+    max: V(eastWall, queensFloor + q.wallHeight, q.northSouth / 2),
   };
-  const jogZ = queens.min.z - S.horizontalPassage.jogBefore;
-  const passageEntryX = S.horizontalPassage.jogEntryX;
   // High section of the passage at gallery level, then a step down to the chamber floor.
   const stepStart = V(axisX, galleryFoot.y, galleryFoot.z + S.horizontalPassage.stepAt);
-  const horizontalPath = [
-    V(axisX, queensFloor, stepStart.z),
-    V(axisX, queensFloor, jogZ),
-    V(passageEntryX, queensFloor, jogZ),
-    V(passageEntryX, queensFloor, queens.min.z),
-  ];
+  const horizontalPath = [V(axisX, queensFloor, stepStart.z), V(axisX, queensFloor, queens.min.z)];
 
   // ---- antechamber and King's Chamber -------------------------------------
   const k = S.kings;

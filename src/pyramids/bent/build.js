@@ -1,5 +1,5 @@
 import { Layer } from '../../geometry/Layer.js';
-import { box, corbelledRoom, tube } from '../../geometry/builders.js';
+import { box, corbelledRoom, tube, tubePath } from '../../geometry/builders.js';
 import { courseRings, evenLevels } from '../../geometry/courses.js';
 import { faceColor, translucentFaces } from '../../geometry/faces.js';
 import { V, rect, squareRing } from '../../geometry/frames.js';
@@ -87,6 +87,7 @@ function buildNorth({ passages, chambers }, S) {
     ns: c.ns,
     height: c.peak,
     courses: c.courses,
+    spring: c.spring,
     top: c.top,
     k: 2,
   });
@@ -136,12 +137,16 @@ function buildWest({ passages, chambers, fittings }, S) {
     ns: u.ns,
     height: u.peak,
     courses: u.courses,
+    spring: u.spring,
     top: u.top,
     k: 2,
   });
 
   const link = computeConnecting(S);
-  tube(passages, at(link.from), at(link.to), rect(S.connecting.width, S.connecting.height), { ring: 1.5, k: 1.4 });
+  tubePath(passages, [link.from, link.elbow, link.to].map(at), rect(S.connecting.width, S.connecting.height), {
+    ring: 1.5,
+    k: 1.4,
+  });
 }
 
 /** The small satellite pyramid: its base and edges. */
@@ -155,6 +160,9 @@ function buildSatellite({ satellite }, S) {
 
 /** The places the panel and the labels offer, each on the geometry it names. */
 function buildPois(S) {
+  const ministry = 'https://egymonuments.gov.eg/monuments/the-bent-pyramid';
+  const chambers = 'https://en.wikipedia.org/wiki/Bent_Pyramid#Interior_passages_and_chambers';
+  const survey = 'https://fr.wikipedia.org/wiki/Pyramide_rhombo%C3%AFdale';
   const P = computeProfile(S);
   const N = computeNorth(S);
   const W = computeWest(S);
@@ -162,11 +170,43 @@ function buildPois(S) {
   const sat = computeSatellite(S);
   const mid = (a, b) => V((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2);
   return [
-    { id: 'bend', name: 'The Bend', pos: V(0, P.bendHeight, -P.halfBend), dist: 150, major: true, layer: 'shell' },
-    { id: 'north-entrance', name: 'North Entrance', pos: at(N.entrance), dist: 30, major: true, layer: 'passages' },
-    { id: 'north-passage', name: 'North Passage', pos: mid(N.bend, N.levelStart), dist: 45, layer: 'passages' },
+    {
+      id: 'bend',
+      note: 'The slope of Sneferu’s pyramid changes from about 55° to 43°. This sharp transition gives the monument its name.',
+      confidence: 'Rounded slope angles',
+      source: ministry,
+      name: 'The Bend',
+      pos: V(0, P.bendHeight, -P.halfBend),
+      dist: 150,
+      major: true,
+      layer: 'shell',
+    },
+    {
+      id: 'north-entrance',
+      note: 'The entrance about 12 m above the north base leads into the lower chamber system. Visitors reach it today by wooden stairs.',
+      confidence: 'Approximate elevation',
+      source: chambers,
+      name: 'North Entrance',
+      pos: at(N.entrance),
+      dist: 30,
+      major: true,
+      layer: 'passages',
+    },
+    {
+      id: 'north-passage',
+      note: 'The descending corridor is about 1.10 m wide and just 1.05 m high. It levels out before the tall vestibule.',
+      confidence: 'Reported passage section',
+      source: chambers,
+      name: 'North Passage',
+      pos: mid(N.bend, N.levelStart),
+      dist: 45,
+      layer: 'passages',
+    },
     {
       id: 'vestibule',
+      note: 'The passage opens into a space only as wide as the corridor but about 12.6 m tall. The route to the lower chamber leaves partway up the wall.',
+      confidence: 'Reported size, approximate placement',
+      source: chambers,
       name: 'Vestibule',
       pos: V(0, N.vestibule.floor + 5, (N.vestibule.zMin + N.vestibule.zMax) / 2),
       dist: 22,
@@ -174,18 +214,60 @@ function buildPois(S) {
     },
     {
       id: 'lower-chamber',
+      note: 'The northern passage leads to this chamber below ground. Each course of masonry projects inward to form a corbelled roof about 17 m high.',
+      confidence: 'Approximate height and position',
+      source: chambers,
       name: 'Lower Chamber',
       pos: V(N.chamber.x, N.chamber.floor + S.lowerChamber.peak / 3, N.chamber.z),
       dist: 30,
       major: true,
       layer: 'chambers',
     },
-    { id: 'west-entrance', name: 'West Entrance', pos: at(W.entrance), dist: 32, layer: 'passages' },
-    { id: 'west-passage', name: 'West Passage', pos: mid(W.bend, W.foot), dist: 50, layer: 'passages' },
-    { id: 'portcullis', name: 'Portcullis Blocks', pos: V(W.slabs[0], W.foot.y + 0.5, 0), dist: 12, layer: 'fittings' },
-    { id: 'connecting', name: 'Connecting Passage', pos: mid(L.from, L.to), dist: 12, layer: 'passages' },
+    {
+      id: 'west-entrance',
+      note: 'High on the west face, a second entrance leads to the upper chamber inside the pyramid masonry.',
+      confidence: 'Documented entrance, estimated alignment',
+      source: ministry,
+      name: 'West Entrance',
+      pos: at(W.entrance),
+      dist: 32,
+      layer: 'passages',
+    },
+    {
+      id: 'west-passage',
+      note: 'The 67.66 m descent becomes less steep after the first 22 m. A pit about 1.28 m deep cuts into the floor at the bottom.',
+      confidence: 'Reported length and pit depth',
+      source: survey,
+      name: 'West Passage',
+      pos: mid(W.bend, W.foot),
+      dist: 50,
+      layer: 'passages',
+    },
+    {
+      id: 'portcullis',
+      note: 'Two stone barriers could slide down ramps to seal the passage. One slid into place. A cedar support held the other open.',
+      confidence: 'Documented mechanism, schematic blocks',
+      source: chambers,
+      name: 'Portcullis Blocks',
+      pos: V(W.slabs[0], W.foot.y + 0.5, 0),
+      dist: 12,
+      layer: 'fittings',
+    },
+    {
+      id: 'connecting',
+      note: 'A rough passage joins the lower chamber to the western corridor between the barriers. It opens 12.6 m above the lower floor. The route here is approximate.',
+      confidence: 'Estimated path',
+      source: chambers,
+      name: 'Connecting Passage',
+      pos: mid(L.from, L.elbow),
+      dist: 12,
+      layer: 'passages',
+    },
     {
       id: 'upper-chamber',
+      note: 'The upper chamber measures about 8 m by 5.3 m. A 3D survey found 15 inward steps in the vault and a total height of about 14 m above the original floor.',
+      confidence: 'Photogrammetric height, simplified masonry',
+      source: 'https://web.ujaen.es/investiga/egiptologia/journalarchitecture/downloads/JAEA4/JAEA4-2020.pdf#page=17',
       name: 'Upper Chamber',
       pos: V(W.upper.x, W.upper.floor + S.upperChamber.peak / 3, W.upper.z),
       dist: 32,
@@ -194,6 +276,9 @@ function buildPois(S) {
     },
     {
       id: 'satellite',
+      note: 'A smaller pyramid stands south of the main monument. Its entrance leads down and then up to a small vaulted chamber. The model shows its outer shape.',
+      confidence: 'Approximate placement and height',
+      source: 'https://ancientegyptonline.co.uk/bent-pyramid-dashur/',
       name: 'Satellite Pyramid',
       pos: V(sat.x, sat.height / 2, sat.z - sat.half / 2),
       dist: 90,

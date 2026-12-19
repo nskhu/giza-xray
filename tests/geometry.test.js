@@ -57,6 +57,14 @@ describe('corbelledRoom', () => {
     expect(layer.segmentCount).toBe(room.courses * 8 + 4);
   });
 
+  it('keeps the vertical walls full width before the first overhang', () => {
+    const layer = new Layer({ id: 't', name: 't', color: '#ffffff' });
+    const sizeAt = corbelledRoom(layer, { ...room, spring: 3 });
+    expect(sizeAt(3.9).halfX).toBe(2.5);
+    expect(sizeAt(4.1).halfX).toBeCloseTo(2.3);
+    expect(sizeAt(16).halfZ).toBeCloseTo(0.6);
+  });
+
   it('stays around its own centre', () => {
     const layer = new Layer({ id: 't', name: 't', color: '#ffffff' });
     corbelledRoom(layer, room);

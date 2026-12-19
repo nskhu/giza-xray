@@ -99,6 +99,8 @@ function buildEasternShafts({ shafts }, S, U) {
 }
 
 function buildPois(S, tiers, U) {
+  const ministry = 'https://egymonuments.gov.eg/monuments/the-step-pyramid-complex-of-djoser/';
+  const plan = 'https://www.odysseyadventures.ca/articles/saqqara/saqqara_text02pyramid.html';
   const top = tiers.at(-1);
   const d = S.centralShaft.depth;
   const east = S.easternShafts;
@@ -109,6 +111,9 @@ function buildPois(S, tiers, U) {
   return [
     {
       id: 'steps',
+      note: 'Six receding tiers give Djoser’s tomb its stepped outline. The builders enlarged an earlier four-tier design.',
+      confidence: 'Documented stages, estimated setbacks',
+      source: plan,
       name: 'The Six Steps',
       pos: V(0, stepsY, -faceAt(stepsY).halfZ),
       dist: 120,
@@ -117,6 +122,9 @@ function buildPois(S, tiers, U) {
     },
     {
       id: 'entrance',
+      note: 'From the mortuary temple courtyard, an open staircase descends through a trench to the tunnel entrance about 10 m below ground.',
+      confidence: 'Approximate depth and stair length',
+      source: plan,
       name: 'Entrance Stair',
       pos: V(0, -S.entrance.drop / 2, (U.stairTop.z + U.stairFoot.z) / 2),
       dist: 22,
@@ -125,6 +133,9 @@ function buildPois(S, tiers, U) {
     },
     {
       id: 'tunnel',
+      note: 'The narrow approach turns underground to meet an older sloping corridor. The model simplifies these turns into a direct route to the central shaft.',
+      confidence: 'Schematic route',
+      source: plan,
       name: 'Entrance Tunnel',
       pos: V(0, -S.entrance.drop, (U.stairFoot.z + U.tunnelEnd.z) / 2),
       dist: 18,
@@ -132,23 +143,51 @@ function buildPois(S, tiers, U) {
     },
     {
       id: 'phases',
+      note: 'The builders expanded a low, flat-roofed tomb called a mastaba several times. The final pyramid encloses these earlier stages.',
+      confidence: 'Reconstructed construction phases',
+      source: ministry,
       name: 'Earlier Mastabas',
       pos: V(phase.min.x + (phase.max.x - phase.min.x) / 2, phase.height / 2, phase.min.z),
       dist: 70,
       layer: 'phases',
     },
-    { id: 'shaft', name: 'Central Shaft', pos: V(0, -d / 2, 0), dist: 30, major: true, layer: 'passages' },
+    {
+      id: 'shaft',
+      note: 'A square opening about 7 m on each side descends 28 m through the rock. The granite burial vault sits at its foot.',
+      confidence: 'Reported dimensions',
+      source: 'https://egymonuments.gov.eg/en/news/a-virtual-tour-through-the-step-pyramid-complex-of-djoser',
+      name: 'Central Shaft',
+      pos: V(0, -d / 2, 0),
+      dist: 30,
+      major: true,
+      layer: 'passages',
+    },
     {
       id: 'burial',
+      note: 'This pink granite vault is about 3 m long. A roof opening provided access to the chamber, and a heavy granite plug sealed it.',
+      confidence: 'Approximate vault dimensions',
+      source: plan,
       name: 'Burial Chamber',
       pos: V(0, -d + S.burialChamber.height / 2, 0),
       dist: 6,
       major: true,
       layer: 'chambers',
     },
-    { id: 'east-shafts', name: 'Eastern Shafts', pos: V(east.x, -east.depth / 2, 0), dist: 55, layer: 'shafts' },
+    {
+      id: 'east-shafts',
+      note: 'Eleven shafts descend along the east side of the earlier tomb. Each reaches a gallery roughly 32 m underground.',
+      confidence: 'Reported count, approximate depth',
+      source: plan,
+      name: 'Eastern Shafts',
+      pos: V(east.x, -east.depth / 2, 0),
+      dist: 55,
+      layer: 'shafts',
+    },
     {
       id: 'galleries',
+      note: 'The galleries extend west beneath the early tomb. Excavators found thousands of stone vessels here. Some galleries intersect, although the model shows parallel runs.',
+      confidence: 'Simplified gallery layout',
+      source: plan,
       name: 'Eastern Galleries',
       pos: V(east.x - east.galleryLength / 2, -east.depth, 0),
       dist: 32,

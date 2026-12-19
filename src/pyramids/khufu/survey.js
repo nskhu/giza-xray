@@ -66,8 +66,7 @@ export const SURVEY = frozen({
     heightHigh: 1.77, // [D] heightLow + stepDrop, so the roof stays level (W gives 1.68 m)
     stepAt: 33.2, // [M] P
     stepDrop: 0.6, // [M] P: 23.5 in
-    jogBefore: 5, // [E] the passage turns aside this far before the chamber wall; no source gives the jog
-    jogEntryX: 0.8, // [E] and enters the chamber this far east of the axis
+    // Petrie §40 places both ends on the same axis about 287 inches east of centre.
   }),
 
   queens: frozen({

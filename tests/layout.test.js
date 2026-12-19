@@ -24,6 +24,15 @@ describe('derived layout agrees with independent measurements', () => {
     expect(L.sub.min.y).toBeLessThan(-25);
   });
 
+  it("keeps the Queen's Chamber approach on Petrie's measured axis", () => {
+    const entry = L.horizontalPath.at(-1);
+    expect(entry.x).toBeCloseTo(287 * 0.0254, 2);
+    expect(entry.x).toBe(L.galleryFoot.x);
+    expect(entry.z).toBe(L.queens.min.z);
+    expect(entry.x + SURVEY.passage.width / 2).toBeLessThanOrEqual(L.queens.max.x);
+    expect(shaftRoutes(SURVEY, L).queensSouth[0].x).toBeCloseTo(L.queens.max.x - 2.88, 1);
+  });
+
   it("reproduces Petrie's Queen's Chamber floor level within 0.3 m", () => {
     expect(Math.abs(L.queens.floor - SURVEY.queens.floorLevel)).toBeLessThan(0.3);
   });

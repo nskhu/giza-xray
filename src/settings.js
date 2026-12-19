@@ -41,7 +41,7 @@ function readLayers(raw) {
  */
 export function layerVisibility(settings, pyramid) {
   const saved = settings.layers[pyramid.id] ?? {};
-  const visible = Object.fromEntries(pyramid.layers.map((l) => [l.id, saved[l.id] !== false]));
+  const visible = Object.fromEntries(pyramid.layers.map((l) => [l.id, saved[l.id] ?? l.defaultOn ?? true]));
   settings.layers[pyramid.id] = visible;
   return visible;
 }

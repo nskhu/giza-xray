@@ -7,10 +7,10 @@ import { h } from './dom.js';
  * the "Go to" list, so they are hidden from assistive tech and the tab order.
  *
  * @param {HTMLElement} container element that holds the label buttons
- * @param {{ id: string, name: string, pos: import('three').Vector3, dist: number, major?: boolean, layer: string }[]} pois
+ * @param {import('../pyramids/types.js').PyramidModel['pois']} pois
  * @param {(id: string) => void} onSelect called when a label is clicked
- * @param {(layerId: string) => boolean} [isLayerVisible] labels of hidden layers are not shown
- * @returns {{ setVisible: (visible: boolean) => void, destroy: () => void, update: (camera: import('three').Camera, width: number, height: number) => void }}
+ * @param {(layerId: string, poi: typeof pois[number]) => boolean} [isLayerVisible] labels of hidden layers are not shown
+ * @returns {{ setVisible: (visible: boolean) => void, destroy: () => void, update: (camera: import('three').Camera, width: number, height: number, focus: Vector3) => void }}
  */
 export function createLabels(container, pois, onSelect, isLayerVisible = () => true) {
   const ndc = new Vector3();
@@ -21,7 +21,8 @@ export function createLabels(container, pois, onSelect, isLayerVisible = () => t
       poi.name,
     );
     container.append(el);
-    return { poi, el };
+    const far = poi.labelRange ?? Math.max(poi.dist * 7, 80);
+    return { poi, el, far, distance: 0, x: 0, y: 0, halfWidth: 11 + poi.name.length * 3.65 };
   });
 
   return {
@@ -33,10 +34,16 @@ export function createLabels(container, pois, onSelect, isLayerVisible = () => t
       for (const { el } of items) el.remove();
     },
     /** @param {import('three').Camera} camera */
-    update(camera, width, height) {
+    update(camera, width, height, focus) {
       if (container.hidden) return;
-      for (const { poi, el } of items) {
-        if (!isLayerVisible(poi.layer)) {
+      // Give the landmark nearest the orbit target priority when projected labels overlap.
+      const placed = [];
+      const range = camera.position.distanceTo(focus);
+      for (const item of items) item.distance = focus.distanceTo(item.poi.pos);
+      items.sort((a, b) => a.distance - b.distance);
+      for (const item of items) {
+        const { poi, el } = item;
+        if (!isLayerVisible(poi.layer, poi)) {
           el.style.opacity = '0';
           el.style.pointerEvents = 'none';
           continue;
@@ -49,14 +56,25 @@ export function createLabels(container, pois, onSelect, isLayerVisible = () => t
           continue;
         }
         const d = camera.position.distanceTo(poi.pos);
-        const far = poi.major ? Infinity : Math.max(poi.dist * 7, 80);
-        const fadeIn = smoothstep(poi.dist * 0.2, poi.dist * 0.7, d);
-        const fadeOut = 1 - smoothstep(far * 0.8, far, d);
-        const opacity = fadeIn * (Number.isFinite(far) ? fadeOut : 1);
+        const fadeOut = poi.major ? 1 : 1 - smoothstep(item.far * 0.8, item.far, d);
+        const depth = 1 - smoothstep(range * 0.65, range * 1.05, item.distance);
+        let opacity = fadeOut * depth;
+        const x = (ndc.x * 0.5 + 0.5) * width;
+        const y = (-ndc.y * 0.5 + 0.5) * height - (poi.labelLift ?? 0);
+        if (opacity > 0.05) {
+          const overlaps = placed.some(
+            (other) => Math.abs(other.y - y) < 24 && Math.abs(other.x - x) < other.halfWidth + item.halfWidth,
+          );
+          if (overlaps) opacity = 0;
+          else {
+            item.x = x;
+            item.y = y;
+            placed.push(item);
+          }
+        }
         el.style.opacity = opacity.toFixed(2);
         el.style.pointerEvents = opacity > 0.3 ? 'auto' : 'none';
-        const x = (ndc.x * 0.5 + 0.5) * width;
-        const y = (-ndc.y * 0.5 + 0.5) * height;
+        if (!opacity) continue;
         el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -140%)`;
       }
     },

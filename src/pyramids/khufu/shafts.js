@@ -29,7 +29,7 @@ export function shaftRoutes(S, L) {
 
   // Queen's Chamber: blocked shafts that never reach the outside.
   const qy = L.queens.floor + qq.startHeight;
-  const qn0 = V(0, qy, L.queens.min.z);
+  const qn0 = V(L.queens.centerX, qy, L.queens.min.z);
   const qn1 = qn0.clone().add(V(0, 0, -qq.horizontalNorth));
   const qn2 = qn1.clone().addScaledVector(dirOf(qq.northAngle, -1), qq.northBendAt);
   const qn3 = qn2.clone().add(V(-qq.northBendShift, 0, 0));
@@ -37,7 +37,7 @@ export function shaftRoutes(S, L) {
     .clone()
     .addScaledVector(dirOf(qq.northAngle, -1), qq.northLength - qq.horizontalNorth - qq.northBendAt);
 
-  const qs0 = V(0, qy, L.queens.max.z);
+  const qs0 = V(L.queens.centerX, qy, L.queens.max.z);
   const qs1 = qs0.clone().add(V(0, 0, qq.horizontalSouth));
   const qs2 = qs1.clone().addScaledVector(dirOf(qq.southAngle, 1), qq.southLength);
 

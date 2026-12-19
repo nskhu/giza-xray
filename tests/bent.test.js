@@ -78,6 +78,12 @@ describe('Bent Pyramid west system', () => {
     expect(rise).toBeLessThan(22); // one source says about 60 ft (18 m)
   });
 
+  it('uses the surveyed upper chamber height and corbel count', () => {
+    expect(SURVEY.upperChamber.peak).toBe(14);
+    expect(SURVEY.upperChamber.courses).toBe(15);
+    expect(SURVEY.upperChamber.spring).toBeCloseTo(3.2);
+  });
+
   it('keeps every chamber and passage inside the pyramid', () => {
     const u = SURVEY.upperChamber;
     const l = SURVEY.lowerChamber;
@@ -123,10 +129,11 @@ describe('Bent Pyramid connecting passage and satellite', () => {
     const floor = computeNorth().chamber.floor;
     for (let i = 0; i <= 40; i++) {
       const t = i / 40;
-      const y = L.from.y + (L.to.y - L.from.y) * t;
-      const z = L.from.z + (L.to.z - L.from.z) * t;
+      const y = L.from.y + (L.elbow.y - L.from.y) * t;
+      const z = L.from.z + (L.elbow.z - L.from.z) * t;
       if (y > floor + c.peak) continue; // above the vault there is no void
-      const course = Math.min(c.courses - 1, Math.floor(((y - floor) / c.peak) * c.courses));
+      const fraction = (y - floor - c.spring) / (c.peak - c.spring);
+      const course = Math.min(c.courses - 1, Math.floor(fraction * c.courses));
       expect(z, `y ${y.toFixed(2)}`).toBeGreaterThanOrEqual(
         corbelHalf(c.ns / 2, c.top, (course + 1) / c.courses) - 1e-9,
       );
@@ -147,6 +154,17 @@ describe('Bent Pyramid connecting passage and satellite', () => {
     expect(L.to.y).toBeCloseTo(N.chamber.floor + SURVEY.connecting.exitHeight, 9);
     expect(L.to.z).toBeLessThan(SURVEY.lowerChamber.ns / 2);
     expect(L.to.z).toBeGreaterThan(0);
+    expect(L.elbow.y).toBe(L.to.y);
+    expect(L.elbow.z).toBeGreaterThan(L.to.z);
+    const step = Math.ceil(
+      ((SURVEY.connecting.exitHeight - SURVEY.lowerChamber.spring) /
+        (SURVEY.lowerChamber.peak - SURVEY.lowerChamber.spring)) *
+        SURVEY.lowerChamber.courses,
+    );
+    expect(L.to.z).toBeCloseTo(
+      corbelHalf(SURVEY.lowerChamber.ns / 2, SURVEY.lowerChamber.top, step / SURVEY.lowerChamber.courses),
+      9,
+    );
   });
 
   it('stands clear of the main pyramid', () => {
