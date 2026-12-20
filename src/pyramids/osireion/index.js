@@ -1,0 +1,177 @@
+import { V } from '../../geometry/frames.js';
+import { createSectionExplorer } from '../sections.js';
+import { buildOsireion, LAYERS } from './build.js';
+import { CUTTINGS, EAST_ROOM, PASSAGE, SOURCES, WEST_ROOM } from './survey.js';
+
+const createExplorer = createSectionExplorer({
+  whole: { label: 'Whole model' },
+  horizontal: { label: 'Horizontal · elevation', axis: V(0, -1, 0), min: -8, max: 11, value: 2.4 },
+  longitudinal: { label: 'Vertical · east–west', axis: V(0, 0, -1), min: -74, max: 18, value: 0 },
+  transverse: { label: 'Vertical · north–south', axis: V(-1, 0, 0), min: -51, max: 28, value: 1 },
+});
+
+function places() {
+  const point = (
+    id,
+    name,
+    layer,
+    pos,
+    dist,
+    note,
+    {
+      source = SOURCES.excavation,
+      confidence = 'Published plan, simplified geometry',
+      major = false,
+      direction = V(0.83, 0.85, 1),
+      labelRange = Math.max(10, dist * 3),
+    } = {},
+  ) => ({
+    id,
+    name,
+    layer,
+    pos,
+    dist,
+    note,
+    source,
+    confidence,
+    major,
+    direction: direction.normalize(),
+    labelRange,
+    labelLift: 27,
+  });
+  const [large, small] = CUTTINGS;
+  return [
+    point(
+      'plan',
+      'Site Plan',
+      'site',
+      V(-9, 1, -24),
+      127,
+      'Follow the long approach from the upper left into the transverse room and the pillared hall. North here follows the axes of the excavation plans.',
+      { source: SOURCES.plan, direction: V(0, 1, 0.001), labelRange: 72 },
+    ),
+    point(
+      'entrance',
+      'Brick Entrance Vault',
+      'passage',
+      V(PASSAGE.x, 8.6, PASSAGE.north + 3),
+      19,
+      'A brick arch in the precinct wall led into the first part of the descent. Frankfort recorded 32 m of brick vault before the construction changes to sandstone.',
+      { major: true, source: SOURCES.photos },
+    ),
+    point(
+      'corridor',
+      'Inscribed Entrance Passage',
+      'passage',
+      V(PASSAGE.x, 6.8, -25),
+      25,
+      'The approach runs about 69 m before turning toward the central complex. Its sandstone walls preserve funerary texts including the Book of Gates. The rendering traces the passage without reproducing the inscriptions.',
+    ),
+    point(
+      'antechambers',
+      'Turning Chambers',
+      'passage',
+      V(PASSAGE.x, 4.7, 0),
+      22,
+      'Two rooms open at the foot of the entrance corridor. The larger gives room for the route to turn east into the final sloping passage.',
+    ),
+    point(
+      'west-hall',
+      'Western Transverse Hall',
+      'rooms',
+      V(WEST_ROOM.x, 2.25, 0),
+      24,
+      'Frankfort measured this hall at 27.15 × 6.25 m with a height of 4.65 m at the middle. A surviving stone preserves traces of its pitched roof and decoration.',
+    ),
+    point(
+      'island',
+      'Central Island',
+      'island',
+      V(0, 0.7, 0),
+      37,
+      'The stone platform sits within the 30.5 × 20 m central hall. Stairs at each end descend into the surrounding channel.',
+      { major: true, source: SOURCES.plan },
+    ),
+    point(
+      'piers',
+      'Granite Piers',
+      'granite',
+      V(-4.9, 2.45, 4.85),
+      12,
+      'Ten red granite piers stand in two rows of five. Their square shafts supported heavy architraves. The model regularizes their spacing and omits individual damage.',
+      { source: SOURCES.photos },
+    ),
+    point(
+      'channel',
+      'Channel and Water',
+      'channel',
+      V(5.6, -2.25, -8.25),
+      19,
+      'A deep channel surrounds the platform. The blue-green plane illustrates flooding. Groundwater levels vary, and the original water level and full channel profile are uncertain.',
+      { source: SOURCES.water, confidence: 'Documented channel and groundwater, illustrative water elevation' },
+    ),
+    point(
+      'stairs',
+      'Channel Stairs',
+      'island',
+      V(9.3, -1.6, 0),
+      10,
+      'Stairs descend from both ends of the central platform. The drawing shows the relative descent and uses evenly spaced treads.',
+      { source: SOURCES.plan },
+    ),
+    point(
+      'large-cutting',
+      'Large Platform Cutting',
+      'island',
+      V(large.x, -0.2, 0),
+      9,
+      'The larger rectangular cutting measures roughly 4.27 × 2.23 m. It is often interpreted as a setting for a sarcophagus. The cutting is preserved and the proposed object is hypothetical.',
+      { confidence: 'Recorded cutting, inferred purpose', labelRange: 17 },
+    ),
+    point(
+      'small-cutting',
+      'Small Platform Cutting',
+      'island',
+      V(small.x, -0.2, 0),
+      7,
+      'The smaller cutting is about 2.13 m square. It has been interpreted as a possible setting for a canopic chest. The model shows the empty cutting.',
+      { confidence: 'Recorded cutting, inferred purpose', labelRange: 15 },
+    ),
+    point(
+      'cells',
+      'Perimeter Cells',
+      'cells',
+      V(2.5, 1.3, -10.6),
+      17,
+      'Seventeen small chambers open around the channel. Six line each long side, with two at the west end and three at the east end. Their openings and masonry are simplified.',
+      { source: SOURCES.plan },
+    ),
+    point(
+      'east-hall',
+      'Eastern Transverse Hall',
+      'rooms',
+      V(EAST_ROOM.x, 2.2, 0),
+      23,
+      'Also called the Sarcophagus Room in the excavation report, this long chamber is notable for its astronomical ceiling. The model shows the room and roof profile with simplified masonry.',
+    ),
+    point(
+      'roof',
+      'Roof Hypothesis',
+      'roof',
+      V(0, 5.8, 2),
+      35,
+      'The optional slab layer illustrates one possible roof arrangement. The surviving southeast slab is shown with the granite layer.',
+      { source: SOURCES.plan, confidence: 'Illustrative reconstruction' },
+    ),
+  ];
+}
+
+export const osireion = Object.freeze({
+  id: 'osireion',
+  name: 'Osireion of Abydos',
+  subtitle: 'X-ray cutaway / Seti I / Abydos',
+  layers: LAYERS,
+  home: { target: [-10, 1, -20], distance: 121, direction: [0.48, 1, 0.86] },
+  build: () => buildOsireion(places()),
+  createExplorer,
+});

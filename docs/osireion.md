@@ -1,0 +1,16 @@
+# Osireion of Abydos
+
+The Osireion is an underground complex on the axis of Seti I’s temple. Its layout has a descending approach, turning chambers, a western transverse hall, a pillared central hall and an eastern transverse hall. The viewer uses the excavation reports’ local directions, which follow the building. The north arrow in the model gives that local orientation.
+
+## Sources and modeling choices
+
+| Feature           | Evidence and treatment                                                                                                                                                                                                                                                       |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Entrance          | Frankfort, chapter II, reports a 32 m brick-vaulted segment, a 2.70 × 2.85 m stone passage, and a second sloping run of about 14 m. The main run uses the approximately 69 m recorded in the early excavation account. Absolute levels and slope transitions are simplified. |
+| Transverse rooms  | The western hall is 27.15 × 6.25 m with a 4.65 m central height. The eastern hall is 27.15 × 4.75 m. The roof profiles show their general form. Inscriptions are omitted.                                                                                                    |
+| Central hall      | The clear hall is about 30.5 × 20 m. Two rows of five granite piers define the platform. The viewer regularizes the walls, 17 cells, pier placement and the platform outline using the plan index and excavation photographs.                                                |
+| Platform cuttings | The two rectangular cuttings are about 4.27 × 2.23 m and 2.13 m square, each about 0.52 m deep. They are shown empty. Their proposed funerary uses remain interpretations.                                                                                                   |
+| Channel           | The water surface is illustrative. Groundwater and the full depth are separate questions. The lowest faint line only marks the end of the model. It does not locate a surveyed channel floor.                                                                                |
+| Roof              | The granite layer includes the documented southeast roofing fragment in simplified form. An optional layer shows a schematic slab arrangement.                                                                                                                               |
+
+Survey and photos are available through the [Egypt Exploration Society excavation report and plate archive](https://osireion.info/research/frankfort/), [plan index and reconstruction drawing](https://osireion.info/uploads/Osireion-Reconstruction-241217.pdf#page=4), [Naville extracts and excavation photographs](https://isida-project.org/egypt_april_2018/osirion_en.htm), and the [2010 Parizek field report on the hydrology](https://isida-project.org/jameswesterman/20912/2010_Report_004.pdf). The 3D geometry was drawn for this viewer from the published dimensions and plans.

@@ -3,6 +3,7 @@
 The [Great Sphinx research notes](sphinx.md) cover historical repairs, drillings and geophysical uncertainty.
 The [Red Pyramid research notes](red.md) compare survey dimensions and explain the upper chamber reconstruction.
 See the [Serapeum plan and inventory](serapeum.md) and [Khufu and Djoser sarcophagus measurements](sarcophagi.md) for the individual stone chests.
+The [Osireion survey notes](osireion.md) cover the central hall, platform cuttings and water channel.
 
 Every figure lives in [`src/pyramids/khufu/survey.js`](../src/pyramids/khufu/survey.js) and is tagged `[M]` published
 measurement, `[D]` derived from other figures, or `[E]` estimate where sources disagree. Main sources:

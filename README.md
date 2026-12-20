@@ -6,7 +6,8 @@ An interactive X-ray cutaway of the Great Pyramid of Giza. The whole structure i
 passages, chambers and air shafts show up as glowing lines inside it. Zoom from the full pyramid down
 to individual stone blocks. Khufu opens by default. The selector also offers the Great Sphinx
 (`?pyramid=sphinx`), the Bent Pyramid (`?pyramid=bent`), Djoser’s Step Pyramid (`?pyramid=djoser`),
-the Red Pyramid (`?pyramid=red`) and the Serapeum of Saqqara (`?pyramid=serapeum`).
+the Red Pyramid (`?pyramid=red`), the Serapeum of Saqqara (`?pyramid=serapeum`) and
+the Osireion of Abydos (`?pyramid=osireion`).
 
 **[Live demo](https://nskhu.github.io/giza-xray/)**
 
@@ -26,6 +27,12 @@ Then open the address it prints. Node 20.19+ (or 22.12+). It runs entirely in th
 - Drag to orbit, right-drag to pan, scroll to zoom towards the cursor.
 - Select a label or a place in the panel to open its description, confidence and source. Nearby labels appear as you zoom, even while the card is open. Close the card to return to the overview.
 - Add a place to the address, like `#kings` or `#queens`, to open it directly, or `?pyramid=djoser#burial` for the Step Pyramid. `Esc` or `Home` returns to the overview.
+
+## Explore the Osireion
+
+Open `?pyramid=osireion#plan` for the full approach and transverse halls, or
+`?pyramid=osireion#island` to explore the piers, stairs and perimeter cells. The
+[survey notes](docs/osireion.md) explain the water plane, cuttings and optional roof reconstruction.
 
 ## Explore the Serapeum
 

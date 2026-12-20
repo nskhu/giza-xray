@@ -4,9 +4,10 @@ import { djoser } from './djoser/index.js';
 import { khufu } from './khufu/index.js';
 import { red } from './red/index.js';
 import { serapeum } from './serapeum/index.js';
+import { osireion } from './osireion/index.js';
 
 /** Every pyramid the viewer can show. The first one is the default. */
-export const PYRAMIDS = Object.freeze([khufu, sphinx, bent, djoser, red, serapeum]);
+export const PYRAMIDS = Object.freeze([khufu, sphinx, bent, djoser, red, serapeum, osireion]);
 export const DEFAULT_PYRAMID = PYRAMIDS[0];
 
 /** @param {string} id */
