@@ -56,6 +56,11 @@ export function computeLayout(S) {
   const kingsNorth = k.northWallZ;
   const kingsEast = k.eastWallX;
   const kings = {
+    coffer: V(
+      kingsEast - k.length + k.cofferWestOffset + k.coffer.outer[1] / 2,
+      k.floorLevel,
+      kingsNorth + k.cofferNorthOffset + k.coffer.outer[0] / 2,
+    ),
     min: V(kingsEast - k.length, k.floorLevel, kingsNorth),
     max: V(kingsEast, k.floorLevel + k.height, kingsNorth + k.width),
   };

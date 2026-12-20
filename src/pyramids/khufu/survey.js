@@ -104,7 +104,14 @@ export const SURVEY = frozen({
     shaftHeight: 0.91, // [M] W: above the floor
     wallCourses: 5, // [M] P
     roofBeams: 9, // [M] P sec. 53: nine granite beams
-    coffer: frozen({ outer: [2.28, 0.98, 1.05], wall: 0.15 }), // [M] P: length N-S, width, height
+    // Petrie's mean outside and inside measurements, rounded to millimetres.
+    coffer: frozen({
+      outer: frozen([2.276, 0.978, 1.049]),
+      innerLength: 1.983,
+      innerWidth: 0.681,
+      base: 0.175,
+      ledge: 0.043,
+    }),
     cofferWestOffset: 1.38, // [M] P sec. 58: mean of 53.3 and 56.5 in from the west wall
     cofferNorthOffset: 1.23, // [M] P sec. 58: mean of 47.7 and 48.9 in from the north wall (the south end is then 1.73 m from the south wall)
   }),

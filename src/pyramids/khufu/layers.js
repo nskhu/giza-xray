@@ -4,6 +4,7 @@ export const LAYERS = Object.freeze([
   { id: 'courses', name: 'Masonry courses', color: '#4d86c9' },
   { id: 'passages', name: 'Passages', color: '#ffc864' },
   { id: 'chambers', name: 'Chambers', color: '#4df0ff' },
+  { id: 'coffer', name: 'Granite sarcophagus', color: '#ffa264' },
   { id: 'relieving', name: 'Relieving chambers', color: '#b794ff' },
   { id: 'shafts', name: 'Air shafts', color: '#ff5fcf' },
   { id: 'details', name: 'Fittings and marks', color: '#ff6a4d' },

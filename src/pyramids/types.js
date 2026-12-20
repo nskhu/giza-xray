@@ -19,7 +19,7 @@
  *   home: { target: readonly number[], distance: number, direction: readonly number[] },
  *   build: () => PyramidModel,
  *   detailScale?: number,
- *   createExplorer?: typeof import('./sphinx/explore.js').createExplorer,
+ *   createExplorer?: typeof import('./sphinx/explore.js').createExplorer | typeof import('./red/explore.js').createExplorer,
  * }} PyramidModule
  */
 export {};

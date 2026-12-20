@@ -203,7 +203,7 @@ export function buildGeology({ strata, bedrock, water, anomalies, shafts, radar 
       confidence: 'Radar echoes, uncertain origin',
       note: 'A 2001 survey mapped two sloping reflectors north of the paw. The upper echo deepens from about 2 to 3.5 m. Apparent separation depends on radar velocity. The cause is unresolved.',
       citation: 'Oristaglio et al. (2005), Ground-penetrating radar surveys on the Giza Plateau. DOI 10.1190/1.2147873',
-      source: 'https://www.researchgate.net/publication/240736576_Ground-penetrating_radar_surveys_on_the_Giza_Plateau',
+      source: 'https://www.growkudos.com/publications/10.1190%252F1.2147873/reader',
     },
     {
       id: 'seismic',
@@ -215,7 +215,7 @@ export function buildGeology({ strata, bedrock, water, anomalies, shafts, radar 
       confidence: 'Unverified interpretation',
       note: 'A 1992 seismic study reported an anomaly between the paws. The halo marks the general area only. Its cause, depth and extent remain unconfirmed.',
       citation: 'Dobecki & Schoch (1992), Geoarchaeology 7, pp. 527-544. DOI 10.1002/gea.3340070603',
-      source: 'https://onlinelibrary.wiley.com/doi/10.1002/gea.3340070603',
+      source: 'https://www.robertschoch.com/sphinx.html',
     },
   ];
 }

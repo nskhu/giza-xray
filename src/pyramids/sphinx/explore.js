@@ -1,4 +1,4 @@
-import { Plane } from 'three';
+import { createSections, makePlane } from '../sections.js';
 import { V } from '../../geometry/frames.js';
 
 // Keep the negative side of each plane. Offsets are in metres in the same frame as the survey.
@@ -7,11 +7,10 @@ export const cuts = {
   longitudinal: { label: 'Vertical · along body', axis: V(0, 0, -1), min: -18, max: 35 },
   transverse: { label: 'Vertical · across body', axis: V(-1, 0, 0), min: -42, max: 47 },
   horizontal: { label: 'Horizontal · elevation', axis: V(0, -1, 0), min: -8, max: 21 },
-  underground: { label: 'Underground', axis: V(0, -1, 0) },
+  underground: { label: 'Underground', axis: V(0, -1, 0), fixed: 0 },
 };
 export function sectionPlane(mode, value = 0) {
-  const { axis } = cuts[mode];
-  return axis ? new Plane(axis.clone(), mode === 'underground' ? 0 : value) : null;
+  return makePlane(cuts[mode], value);
 }
 
 export const presets = {
@@ -29,20 +28,15 @@ export const presets = {
 const separation = { ancient: 5, roman: 10, modern: 15 };
 
 export function createExplorer(model, stage) {
-  let plane = null;
   const anchors = model.pois.map((p) => p.pos.clone());
   return {
+    ...createSections(stage, cuts),
+    presets,
     showTracks(show) {
       for (const layer of model.layers) if (layer.track) layer.track.group.visible = show;
       stage.invalidate();
     },
-    slice(mode, offset) {
-      plane = sectionPlane(mode, offset);
-      stage.setSection(plane);
-    },
-    includes(point) {
-      return !plane || plane.distanceToPoint(point) >= -1e-6;
-    },
+
     separate(amount) {
       for (const layer of model.layers) layer.group.position.y = (separation[layer.id] ?? 0) * amount;
       model.pois.forEach((p, i) => {
@@ -64,9 +58,6 @@ export function createExplorer(model, stage) {
           if (child.isMesh && !child.isLineSegments2) child.material.opacity = opacity;
         }
       }
-    },
-    clear() {
-      stage.setSection(null);
     },
   };
 }

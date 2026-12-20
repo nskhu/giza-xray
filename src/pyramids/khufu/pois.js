@@ -6,7 +6,8 @@ import { shaftRoutes } from './shafts.js';
 const mid = (a, b, t = 0.5) => a.clone().lerp(b, t);
 
 const library = 'https://www.gizapyramids.org/pdf_library/';
-const petrie = (page) => library + 'petrie_gizeh.pdf#page=' + page;
+const petrie = (page) =>
+  'https://d1g9lvwdq3dcse.cloudfront.net/images/MFA-images/Giza/GizaImage/full/library/petrie_gizeh.pdf#page=' + page;
 const djedi =
   'https://eps.leeds.ac.uk/research-innovation/news/article/5619/the-robot-opening-a-window-on-an-ancient-civilisation';
 
@@ -76,6 +77,13 @@ const details = {
     note: 'Nine granite beams span the ceiling. A granite sarcophagus stands near the west wall of this rectangular chamber, about 43 m above the base.',
     confidence: 'Surveyed room and sarcophagus',
     source: petrie(41),
+  },
+  coffer: {
+    layer: 'coffer',
+    note: 'The open granite chest measures about 2.28 × 0.98 × 1.05 m. The missing lid slid over the lowered west rim. Three holes there received locking pins.',
+    confidence: 'Measured chest and ledge, approximate pin positions',
+    source: petrie(43),
+    citation: 'W. M. F. Petrie, The Pyramids and Temples of Gizeh, pp. 29–30',
   },
   kingsShaft: {
     layer: 'shafts',
@@ -175,6 +183,15 @@ export function buildPois(S, L) {
       dist: 7,
     },
     { id: 'kings', name: "King's Chamber", pos: kingsMid, dist: 13, major: true },
+    {
+      id: 'coffer',
+      name: 'Granite Sarcophagus',
+      pos: kings.coffer.clone().add(V(0, S.kings.coffer.outer[2] / 2, 0)),
+      dist: 4,
+      direction: V(-1, 0.95, 0.58).normalize(),
+      labelRange: 22,
+      labelLift: 45,
+    },
     { id: 'kingsShaft', name: "King's North Shaft", pos: routes.kingsNorth[3], dist: 10 },
     { id: 'relieving', name: 'Relieving Chambers', pos: V(kingsMid.x, L.relieving[2].floor, kingsMid.z), dist: 16 },
     {

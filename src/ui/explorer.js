@@ -1,7 +1,7 @@
 import { h } from './dom.js';
-import { cuts, presets } from '../pyramids/sphinx/explore.js';
 
 export function createExplorerPanel({ on, layers, layerList, slider, inputs, setLayer }) {
+  const { presets } = on;
   const select = (label, items, change) =>
     h(
       'select',
@@ -24,27 +24,36 @@ export function createExplorerPanel({ on, layers, layerList, slider, inputs, set
   }
   function slice(mode) {
     section.value = mode;
-    const { min, max } = cuts[mode];
+    const { min, max, value = 0 } = on.cuts[mode];
     range.replaceChildren();
     if (min !== undefined)
       range.append(
         slider(
           'offset',
           'Cut position',
-          { min, max, step: 0.1, value: 0 },
+          { min, max, step: 0.1, value },
           (v) => on.slice(mode, v),
           (v) => v.toFixed(1) + ' m',
         ),
       );
-    on.slice(mode, 0);
+    on.slice(mode, value);
   }
-  const section = select('Section plane', cuts, (mode) => {
+  const section = select('Section plane', on.cuts, (mode) => {
+    if (!presets) return slice(mode);
     if (mode === 'underground') apply('below');
     else {
       if (preset.value === 'below') apply('overview');
       slice(mode);
     }
   });
+  if (!presets) {
+    return {
+      controls: h('div', { class: 'explore' }, h('label', {}, 'Section plane', section), range),
+      reveal(poi) {
+        if (!on.includes(poi.pos)) slice('whole');
+      },
+    };
+  }
   const preset = select('Evidence view', presets, apply);
   preset.prepend(h('option', { value: 'custom', selected: true, disabled: true }, 'Custom layers'));
   for (const [id, { layers: shown }] of Object.entries(presets)) {

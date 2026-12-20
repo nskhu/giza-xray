@@ -6,8 +6,8 @@ import { layerVisibility, loadSettings } from '../src/settings.js';
 const sphinx = getPyramid('sphinx');
 
 describe('Sphinx survey and exploration', () => {
-  it('opens as the fourth monument with the anomaly opt-in', () => {
-    expect(PYRAMIDS[3].id).toBe('sphinx');
+  it('follows Khufu with the anomaly opt-in', () => {
+    expect(PYRAMIDS.slice(0, 2).map((p) => p.id)).toEqual(['khufu', 'sphinx']);
     const saved = loadSettings();
     expect(layerVisibility(saved, sphinx).anomalies).toBe(false);
     saved.layers.sphinx.anomalies = true;

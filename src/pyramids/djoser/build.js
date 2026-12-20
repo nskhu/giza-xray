@@ -1,4 +1,5 @@
 import { Layer } from '../../geometry/Layer.js';
+import { sarcophagus } from '../../geometry/sarcophagus.js';
 import { box, tube } from '../../geometry/builders.js';
 import { evenLevels } from '../../geometry/courses.js';
 import { V, centred, squareRing } from '../../geometry/frames.js';
@@ -87,14 +88,58 @@ function buildShaftAndEntrance({ passages, chambers }, S, U) {
   }
 }
 
-function buildEasternShafts({ shafts }, S, U) {
+// Lauer, La pyramide à degrés I, pp. 57–58, fig. 38. Only the east half of the passage lid survives in place.
+function galleryFive(S, U) {
+  const { depth, galleryLength } = S.easternShafts;
+  const shaft = U.eastShafts[4];
+  const end = V(shaft.x - galleryLength, -depth, shaft.z);
+  return [
+    {
+      id: 'passage-coffer',
+      name: 'Gallery V · Passage Sarcophagus',
+      origin: end.clone().add(V(2.35, 0, 0.115)),
+      spec: {
+        length: 1.8,
+        width: 0.765,
+        height: 0.735,
+        wall: 0.115,
+        base: 0.12,
+        lidHeight: 0.12,
+        lidLength: 0.9,
+        lidShift: 0.45,
+        alongX: true,
+      },
+      note: 'An alabaster chest about 1.80 m long stood against the south side of Gallery V. Excavators found the eastern half of its lid still in place. The western part had broken away.',
+    },
+    {
+      id: 'west-coffer',
+      name: 'Gallery V · Western Sarcophagus',
+      origin: end.clone().add(V(0.55, 0.12, 0)),
+      spec: { length: 1.76, width: 0.75, height: 0.85, wall: 0.115, base: 0.12 },
+      note: 'At the wider west end of Gallery V, this 1.76 m alabaster chest lay across the passage on a limestone base. Its lid was broken. Excavators recorded a wooden coffin inside.',
+    },
+  ];
+}
+
+function buildEasternShafts({ shafts, sarcophagi }, S, U) {
   const { depth, section, galleryLength, galleryHeight } = S.easternShafts;
   const gallery = centred(section, galleryHeight);
   for (const { x, z } of U.eastShafts) {
     const half = section / 2;
     box(shafts, V(x - half, -depth, z - half), V(x + half, 0, z + half), { k: 1.2 });
     const floor = V(x, -depth + galleryHeight / 2, z);
-    tube(shafts, floor, V(x - galleryLength, floor.y, z), gallery, { ring: 5, k: 1 });
+    const fifth = z === U.eastShafts[4].z;
+    const end = V(x - galleryLength, floor.y, z);
+    if (fifth) {
+      const junction = end.clone().add(V(1.25, 0, 0));
+      tube(shafts, floor, junction, gallery, { ring: 5 });
+      tube(shafts, junction, end, centred(2.15, galleryHeight), { ring: 5 });
+    } else tube(shafts, floor, end, gallery, { ring: 5, k: 1 });
+  }
+  for (const { origin, spec, id } of galleryFive(S, U)) {
+    if (id === 'west-coffer')
+      box(sarcophagi, origin.clone().add(V(-0.43, -0.12, -0.94)), origin.clone().add(V(0.43, 0, 0.94)), { k: 0.65 });
+    sarcophagus(sarcophagi, origin, spec);
   }
 }
 
@@ -193,6 +238,20 @@ function buildPois(S, tiers, U) {
       dist: 32,
       layer: 'shafts',
     },
+    ...galleryFive(S, U).map(({ id, name, origin, spec, note }) => ({
+      id,
+      name,
+      note,
+      source: plan,
+      layer: 'sarcophagi',
+      pos: origin.clone().add(V(0, spec.height / 2, 0)),
+      dist: 3.65,
+      labelRange: 18,
+      labelLift: 44,
+      direction: V(0.65, 1, 0.8).normalize(),
+      confidence: 'Recorded dimensions and orientation, estimated placement and lid thickness',
+      citation: 'J.-P. Lauer, La pyramide à degrés I, pp. 57–58, fig. 38. Linked overview covers Gallery V.',
+    })),
   ];
 }
 

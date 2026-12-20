@@ -1,5 +1,6 @@
 import { V, corbelProfile, rect } from '../../geometry/frames.js';
 import { box, runFrame, tube, wallCourses } from '../../geometry/builders.js';
+import { sarcophagus } from '../../geometry/sarcophagus.js';
 import { createRng } from '../../geometry/rng.js';
 
 export function buildChambers(layers, S, L) {
@@ -182,7 +183,7 @@ function antechamber({ chambers, passages }, S, L) {
   );
 }
 
-function kings({ chambers, passages }, S, L) {
+function kings({ chambers, coffer }, S, L) {
   const k = S.kings;
   const { min, max } = L.kings;
   box(chambers, min, max, { k: 1.4 });
@@ -195,14 +196,8 @@ function kings({ chambers, passages }, S, L) {
   }
 
   // Granite coffer in the west half, long axis north-south.
-  const [length, width, h] = k.coffer.outer;
-  const x0 = min.x + k.cofferWestOffset;
-  const z0 = min.z + k.cofferNorthOffset;
-  const cMin = V(x0, min.y, z0);
-  const cMax = V(x0 + width, min.y + h, z0 + length);
-  box(passages, cMin, cMax, { k: 2.2 });
-  const w = k.coffer.wall;
-  box(passages, V(cMin.x + w, min.y + w, cMin.z + w), V(cMax.x - w, cMax.y, cMax.z - w), { fine: true, k: 1.2 });
+  const [length, width, height] = k.coffer.outer;
+  sarcophagus(coffer, L.kings.coffer, { ...k.coffer, length, width, height });
 }
 
 function relieving({ relieving: layer }, S, L) {

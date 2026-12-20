@@ -13,7 +13,7 @@ import { createExplorerPanel, inspect } from './explorer.js';
  *   layers: { id: string, name: string, color: string }[],
  *   pois: import('../pyramids/types.js').PyramidModel['pois'],
  *   settings: ReturnType<typeof import('../settings.js').loadSettings>,
- *   explorer?: ReturnType<typeof import('../pyramids/sphinx/explore.js').createExplorer>,
+ *   explorer?: ReturnType<NonNullable<import('../pyramids/types.js').PyramidModule['createExplorer']>>,
  *   on: {
  *     pyramid: (id: string) => void,
  *     layer: (id: string, visible: boolean) => void,

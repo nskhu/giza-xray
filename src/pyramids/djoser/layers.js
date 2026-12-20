@@ -6,5 +6,6 @@ export const LAYERS = Object.freeze([
   { id: 'passages', name: 'Shaft and entrance', color: '#ffc864' },
   { id: 'chambers', name: 'Burial chamber', color: '#4df0ff' },
   { id: 'shafts', name: 'Eastern shafts and galleries', color: '#ff5fcf' },
+  { id: 'sarcophagi', name: 'Alabaster sarcophagi', color: '#ffe1ae' },
   { id: 'bedrock', name: 'Bedrock and grid', color: '#2fb7c4' },
 ]);

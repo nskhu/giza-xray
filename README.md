@@ -4,9 +4,9 @@
 
 An interactive X-ray cutaway of the Great Pyramid of Giza. The whole structure is see-through, so the
 passages, chambers and air shafts show up as glowing lines inside it. Zoom from the full pyramid down
-to individual stone blocks. Two smaller models, the Step Pyramid of Djoser at Saqqara and the Bent
-Pyramid at Dahshur, can be picked in the panel or opened with `?pyramid=djoser` or `?pyramid=bent`.
-The fourth monument, the Great Sphinx of Giza, opens with `?pyramid=sphinx`.
+to individual stone blocks. Khufu opens by default. The selector also offers the Great Sphinx
+(`?pyramid=sphinx`), the Bent Pyramid (`?pyramid=bent`), Djoser’s Step Pyramid (`?pyramid=djoser`),
+the Red Pyramid (`?pyramid=red`) and the Serapeum of Saqqara (`?pyramid=serapeum`).
 
 **[Live demo](https://nskhu.github.io/giza-xray/)**
 
@@ -27,6 +27,19 @@ Then open the address it prints. Node 20.19+ (or 22.12+). It runs entirely in th
 - Select a label or a place in the panel to open its description, confidence and source. Nearby labels appear as you zoom, even while the card is open. Close the card to return to the overview.
 - Add a place to the address, like `#kings` or `#queens`, to open it directly, or `?pyramid=djoser#burial` for the Step Pyramid. `Esc` or `Home` returns to the overview.
 
+## Explore the Serapeum
+
+Open `?pyramid=serapeum#plan` for a map of the underground galleries. Choose **Amasis II sarcophagus**
+to inspect the chest, then **Amasis II lid** to see its separate location near the entrance.
+The [site notes](docs/serapeum.md) explain where dimensions and positions are approximate.
+Khufu and Djoser also have dedicated [sarcophagus close-ups](docs/sarcophagi.md).
+
+## Explore the Red Pyramid
+
+Open `?pyramid=red` and choose a north-south section to follow the descent. Compare the two lower
+chambers with the higher east-west vault. Use a horizontal cut to inspect the floor plan.
+See the [survey notes](docs/red.md) for the reconstructed floor level and differing measurements.
+
 ## Explore the Great Sphinx
 
 Open `?pyramid=sphinx#rear-pit` to inspect the blind pit. Use **View source** on a location card to read the underlying study. Close the card to return to the overview.
@@ -43,7 +56,7 @@ Built with three.js and Vite. The model is generated from measured figures, not 
 
 ```
 src/pyramids/ one folder per pyramid: its survey figures, each tagged with its source and
-              confidence, and the code that turns them into geometry (khufu, djoser, bent, sphinx)
+              confidence, and the code that turns them into geometry (khufu, sphinx, bent, djoser, red, serapeum)
 src/session.js shows one pyramid on the shared stage, and removes it again on switching
 src/geometry/ line primitives, faint faces, course levels, ground grid, corbelled rooms
 src/render/   renderer, glow and level of detail
