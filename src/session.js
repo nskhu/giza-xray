@@ -40,9 +40,12 @@ function announce(pyramid) {
 export function mountPyramid(env, pyramid, { place = '' } = {}) {
   const { stage, flight, settings, persist, reducedMotion, panelRoot, labelsRoot, onSwitch } = env;
   const model = pyramid.build();
-  const visible = layerVisibility(settings, pyramid);
   const explorer = pyramid.createExplorer?.(model, stage);
   const phases = pyramid.phaseIds ?? [];
+  // Historical states belong to the URL. Only independent layer toggles are preferences.
+  const layers = pyramid.layers.filter((layer) => !phases.includes(layer.id));
+  const preferences = layerVisibility(settings, { id: pyramid.id, layers });
+  const visible = { ...preferences };
   const requested = new URLSearchParams(location.search).get('phase');
   const defaultPhase = pyramid.layers.find((layer) => phases.includes(layer.id) && layer.defaultOn !== false);
   let phase = phases.includes(requested) ? requested : defaultPhase?.id;
@@ -137,7 +140,7 @@ export function mountPyramid(env, pyramid, { place = '' } = {}) {
   const panel = createPanel(panelRoot, {
     pyramid,
     pyramids: PYRAMIDS,
-    layers: pyramid.layers.filter((layer) => !phases.includes(layer.id)),
+    layers,
     pois: model.pois,
     settings: { ...settings, autoRotate, layers: visible },
     explorer,
@@ -145,7 +148,7 @@ export function mountPyramid(env, pyramid, { place = '' } = {}) {
       pyramid: onSwitch,
       phase: selectPhase,
       layer(id, on) {
-        visible[id] = on;
+        preferences[id] = visible[id] = on;
         model.layers.find((l) => l.id === id).group.visible = on;
         if (!on && clearHiddenPlace(id)) updateRoute();
         persist();

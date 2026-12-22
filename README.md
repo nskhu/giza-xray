@@ -2,9 +2,9 @@
 
 [![CI](https://github.com/nskhu/giza-xray/actions/workflows/ci.yml/badge.svg)](https://github.com/nskhu/giza-xray/actions/workflows/ci.yml)
 
-An interactive X-ray cutaway of the Great Pyramid of Giza. The whole structure is see-through, so the
-passages, chambers and air shafts show up as glowing lines inside it. Zoom from the full pyramid down
-to individual stone blocks. Khufu opens by default. The selector also offers the Great Sphinx
+Explore interactive X-ray cutaways of eight ancient Egyptian monuments. The Great Pyramid of Giza
+opens by default. Zoom from the full pyramid down to individual stone blocks or follow its glowing
+passages, chambers and air shafts. The selector also offers the Great Sphinx
 (`?pyramid=sphinx`), the Bent Pyramid (`?pyramid=bent`), Djoser’s Step Pyramid (`?pyramid=djoser`),
 the Red Pyramid (`?pyramid=red`), the Serapeum of Saqqara (`?pyramid=serapeum`),
 the Osireion of Abydos (`?pyramid=osireion`) and Meidum (`?pyramid=meidum`).
