@@ -55,9 +55,9 @@ export const GREATER_CHAMBERS = [
   chamber('A′', 50, 1, 6.4, 7.9, 2.3, false),
   chamber('Y', 60, 1, 7.2, 9.3, 2.8),
   chamber('W', 70, 1, 5.8, 6.5, 0.4, false),
-  chamber('X', 73, -1, 5.8, 6.3, 0.3, false),
+  chamber('X', 74.5, -1, 5.8, 6.3, 0.3, false),
   chamber('V', 82, 1, 5.5, 6, 0.5, false),
-  chamber('U', 84, -1, 5.8, 6.8, 0.4, false),
+  chamber('U', 82.5, -1, 5.8, 6.8, 0.4, false),
 ];
 
 // The Lesser Vaults predate the stone coffins. No surviving coffin inventory is
@@ -181,7 +181,7 @@ export const PASSAGE_COFFINS = [
     ...REFERENCE_COFFIN,
     id: 'unfinished-coffer',
     name: 'Unfinished passage sarcophagus',
-    x: -18,
+    x: -13.5,
     z: -22,
     floor: FLOOR,
     alongX: true,

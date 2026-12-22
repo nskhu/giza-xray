@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Vector3 } from 'three';
 import { SURVEY } from '../src/pyramids/khufu/survey.js';
+import { khufu } from '../src/pyramids/khufu/index.js';
 import { shaftToShell } from '../src/geometry/builders.js';
 import { courseHeights } from '../src/pyramids/khufu/courses.js';
 import { computeLayout } from '../src/pyramids/khufu/layout.js';
@@ -14,6 +15,28 @@ const insideShell = (p, slack = 0.01) => {
 };
 
 describe('derived layout agrees with independent measurements', () => {
+  it('keeps the raised granite leaf separate from three portcullis slots on each wall', () => {
+    const model = khufu.build();
+    try {
+      const points = model.layers.find((layer) => layer.id === 'chambers').buckets.main.pos;
+      const slots = [[], []];
+      const leaf = [];
+      for (let i = 0; i < points.length; i += 6) {
+        const [x, y, z, x2, y2, z2] = points.slice(i, i + 6);
+        if (z <= L.anteStart || z >= L.anteEnd || z !== z2) continue;
+        if (x === x2 && Math.abs(y - L.kings.min.y) < 0.001 && Math.abs(y2 - y - 2.6) < 0.001)
+          slots[Number(x > L.axisX)].push(z);
+        if (Math.abs(x2 - x) > 1.2 && Math.abs(y - L.kings.min.y - 1.1) < 0.001) leaf.push(z);
+      }
+      expect(slots[0]).toHaveLength(3);
+      expect(slots[1]).toEqual(slots[0]);
+      expect(leaf).toHaveLength(2);
+      expect(leaf[1] - leaf[0]).toBeCloseTo(0.4);
+      expect(leaf[1]).toBeLessThan(Math.min(...slots[0]));
+    } finally {
+      model.dispose();
+    }
+  });
   it('puts the entrance on the north face', () => {
     expect(L.entrance.z).toBeLessThan(0);
     expect(L.entrance.z).toBeCloseTo(L.faceZ(L.entrance.y), 9);

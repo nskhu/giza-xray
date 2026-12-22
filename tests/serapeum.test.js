@@ -1,6 +1,21 @@
 import { expect, it } from 'vitest';
 import { DEFAULT_PYRAMID, PYRAMIDS } from '../src/pyramids/index.js';
-import { CHAMBER_COFFINS, DETACHED_LIDS, PASSAGE_COFFINS } from '../src/pyramids/serapeum/survey.js';
+import { CHAMBER_COFFINS, DETACHED_LIDS, GREATER_CHAMBERS, PASSAGE_COFFINS } from '../src/pyramids/serapeum/survey.js';
+
+it('keeps the north chambers clear of the entrances and the rough coffer before the bend', () => {
+  for (const room of GREATER_CHAMBERS.filter((r) => r.side < 0)) {
+    for (const [x, width] of [
+      [55, 4],
+      [70, 2.7],
+      [87, 2.65],
+    ]) {
+      expect(Math.abs(room.x - x)).toBeGreaterThan((room.width + width) / 2);
+    }
+  }
+  const chest = PASSAGE_COFFINS.find((c) => c.id === 'unfinished-coffer');
+  expect(chest.x - chest.length / 2).toBeGreaterThan(-16);
+  expect(Math.abs(chest.z + 22) + chest.width / 2).toBeLessThan(3.45 / 2);
+});
 
 it('keeps Khufu as the default and the Serapeum sixth', () => {
   expect(DEFAULT_PYRAMID.id).toBe('khufu');

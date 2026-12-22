@@ -135,7 +135,7 @@ function queens({ chambers }, S, L) {
   );
 }
 
-function antechamber({ chambers, passages }, S, L) {
+function antechamber({ chambers }, S, L) {
   const a = S.antechamber;
   const lw = a.lowerWidth / 2;
   const uw = a.upperWidth / 2;
@@ -155,32 +155,32 @@ function antechamber({ chambers, passages }, S, L) {
   tube(chambers, from, to, profile, { ring: 0.8, k: 1.2 });
   tube(chambers, to, V(L.axisX, L.kings.min.y, L.kings.min.z), rect(1.05, 1.1), { ring: 0.6 });
 
-  // Portcullis grooves with the granite leaf in the first.
+  // The suspended leaf has its own short recesses north of the three full-height slots.
   const run = runFrame(from, to);
-  for (let i = 0; i < a.grooves; i++) {
-    const t = 0.55 + i * 0.5;
-    passages.poly(
-      profile.map(([s, u]) => run.at(t, s * 1.15, u)),
-      true,
+  const recess = 0.61;
+  const leafStart = 0.35;
+  const leafEnd = leafStart + a.leafThickness;
+  const clearance = 1.1;
+  for (const side of [-recess, recess]) {
+    const support = (t, h) => run.at(t, side, h);
+    chambers.poly(
+      [
+        support(leafStart, wainscot),
+        support(leafStart, clearance),
+        support(leafEnd, clearance),
+        support(leafEnd, wainscot),
+      ],
+      false,
       { k: 1.6 },
     );
+    for (let i = 0; i < a.grooves; i++) {
+      const t = 1.1 + i * 0.68;
+      chambers.seg(support(t, 0), support(t, wainscot), { k: 1.6 });
+    }
   }
-  const leaf = [
-    [-lw, 0.2],
-    [lw, 0.2],
-    [lw, 2.4],
-    [-lw, 2.4],
-  ];
-  passages.poly(
-    leaf.map(([s, u]) => run.at(0.55, s, u)),
-    true,
-    { k: 2 },
-  );
-  passages.poly(
-    leaf.map(([s, u]) => run.at(0.55 + a.portcullisThickness, s, u)),
-    true,
-    { fine: true, k: 1.4 },
-  );
+  for (const t of [leafStart, leafEnd]) {
+    for (const h of [clearance, 2.4]) chambers.seg(run.at(t, -recess, h), run.at(t, recess, h), { k: 2 });
+  }
 }
 
 function kings({ chambers, coffer }, S, L) {

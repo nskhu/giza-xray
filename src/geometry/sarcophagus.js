@@ -11,24 +11,33 @@ export function sarcophagus(layer, origin, spec) {
       [1, 1],
       [-1, 1],
     ].map(([i, j]) => at(u + (i * w) / 2, y, v + (j * l) / 2));
-  function walls(lower, upper, k) {
+  function walls(lower, upper, k, openWest = false) {
     layer.poly(lower, true, { k });
-    layer.poly(upper, true, { k });
+    layer.poly(upper, !openWest, { k });
     lower.forEach((p, i) => layer.seg(p, upper[i], { k }));
   }
   const insideWidth = spec.innerWidth ?? width - 2 * wall;
   const insideLength = spec.innerLength ?? length - 2 * wall;
   const ledge = spec.ledge ?? 0;
   const rim = height - ledge;
-  walls(rect(width, length, 0), rect(width, length, rim), 1.6);
-  walls(rect(insideWidth, insideLength, base), rect(insideWidth, insideLength, rim), 1.1);
+  const top = rect(width, length, height);
+  const inner = rect(insideWidth, insideLength, height);
+  walls(rect(width, length, 0), top, 1.6, ledge > 0);
+  walls(rect(insideWidth, insideLength, base), inner, 1.1, ledge > 0);
   if (ledge) {
     // Khufu's lowered western edge admits a sliding lid. The three pin positions are approximate.
-    const top = rect(width, length, height);
-    const inner = rect(insideWidth, insideLength, height);
-    const lip = [...top, ...inner.reverse()];
-    layer.poly(lip, true);
-    lip.forEach((p) => layer.seg(p, p.clone().add(V(0, -ledge, 0))));
+    for (const [i, sign] of [
+      [0, -1],
+      [3, 1],
+    ]) {
+      const end = (sign * insideLength) / 2;
+      const edge = at(-width / 2, height, end);
+      layer.poly([top[i], edge, inner[i]], false);
+      layer.poly([edge, at(-width / 2, rim, end), at(-insideWidth / 2, rim, end), inner[i]], false);
+    }
+    for (const w of [width, insideWidth]) {
+      layer.seg(at(-w / 2, rim, -insideLength / 2), at(-w / 2, rim, insideLength / 2));
+    }
     for (const v of [-0.35, 0, 0.35]) {
       const pin = Array.from({ length: 16 }, (_, i) => {
         const t = (i * Math.PI) / 8;

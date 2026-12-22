@@ -27,6 +27,16 @@ describe('Sarcophagus close-ups', () => {
           return Math.max(...coords) - Math.min(...coords);
         });
         [0.978, 1.049, 2.276].forEach((v, i) => expect(span[i]).toBeCloseTo(v, 3));
+        // Long edges crossing the middle of the west wall must stop at the lowered rim.
+        const xs = xyz.filter((_, i) => i % 3 === 0);
+        const ys = xyz.filter((_, i) => i % 3 === 1);
+        const west = Math.min(...xs);
+        const rim = Math.max(...ys) - 0.043;
+        const edges = [];
+        for (let i = 0; i < xyz.length; i += 6) {
+          if (xyz[i] === west && xyz[i + 3] === west && Math.abs(xyz[i + 5] - xyz[i + 2]) > 1) edges.push(xyz[i + 1]);
+        }
+        expect(Math.max(...edges)).toBeCloseTo(rim, 4);
       }
     } finally {
       model.dispose();

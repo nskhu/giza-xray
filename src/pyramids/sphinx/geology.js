@@ -5,8 +5,12 @@ import { bodyHalfWidth, bodySection } from './body.js';
 import { profile } from './head.js';
 
 // Lehner pp. 169-170 [M]. The reef surface rises 3.70 m at the rump,
-// falling to 0.65-1.09 m at the paws. The enclosing plane is an estimate.
-const reefHeight = (x, z) => 3.7 - ((x + 35) / 72) * (3.7 - 0.87) - 0.043 * z;
+// falling to 0.65-1.09 m at the paws. Interpolate the dip and flatten toward the forepaws.
+export function reefHeight(x, z) {
+  const t = Math.max(0, Math.min(1, (x + 35) / (15.6 + 35)));
+  const paw = 0.87 - 0.22 * Math.max(-1, Math.min(1, z / 7.1));
+  return (1 - t) * (3.7 - 0.043 * z) + t * paw;
+}
 // Gauri 1984, figs. 3A-C. Six beds, about 10 m total. Individual splits [E].
 const bedBoundaries = [0, 1.95, 3.75, 5.4, 6.9, 8.6, 9.9];
 const waterLevel = (15 + 15.5) / 2 - 20; // Sharafeldin et al. 2019 [D]

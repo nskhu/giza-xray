@@ -88,7 +88,7 @@ export const SURVEY = frozen({
     height: 3.79, // [M] P
     upperWidth: 1.64, // [M] P
     lowerWidth: 1.05, // [M] P
-    portcullisThickness: 0.4, // [M] P sec. 50: the granite leaf gauges 15.2 to 16.2 in (W says one cubit, 0.524 m)
+    leafThickness: 0.4, // [M] P sec. 50: the granite leaf gauges 15.2 to 16.2 in (W says one cubit, 0.524 m)
     grooves: 3, // [E] three portcullis grooves are commonly described
   }),
 

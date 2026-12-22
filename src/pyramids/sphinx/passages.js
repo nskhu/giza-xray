@@ -1,4 +1,5 @@
 import { V } from '../../geometry/frames.js';
+import { crownElevation, crownFront, crownRear } from './head.js';
 
 const survey = 'https://artiraq.org/static/opencontext/giza-sphinx/full/Archaeology-of-an-Image.pdf';
 
@@ -55,7 +56,7 @@ function rearCut(layer) {
 
 // Lehner pp. 187, 204, 216-217. [E] Crown dimensions are photographic estimates.
 function openings(layer) {
-  const crown = V(10, 20.22, 0);
+  const crown = V((crownFront + crownRear) / 2, crownElevation, 0);
   const paw = V(19.34 + 2.8, 3.4, -5.1);
   const back = V(3, 12.23, 0);
   const below = (p, depth) => V(p.x, p.y - depth, p.z);

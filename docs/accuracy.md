@@ -40,6 +40,10 @@ hook and a piece of cedar), and the narrowed block and niches in the King's sout
 
 Petrie's section 58 and nearby sections also fix the King's Chamber coffer position (about 1.23 m from the
 north wall, 1.38 m from the west wall), the nine roof beams and the granite leaf thickness (about 0.40 m).
+The antechamber shows the granite leaf in separate recesses north of the three portcullis slots.
+The spacing and clearance are schematic. See [Petrie, §50](https://pdfs.petrieproject.com/cu31924012038927.pdf#page=117)
+and [Wheeler’s section](https://gizamedia.rc.fas.harvard.edu/documents/wheeler_antiquity_9_2.pdf#page=10).
+The 20 illustrative gang marks represent the distribution across four chambers. Roth’s count of 19 refers to inscribed blocks.
 The Big Void's 2.5 m by 2.5 m section is a placeholder: the 2017 paper only says its cross-section is
 similar to the Grand Gallery's.
 

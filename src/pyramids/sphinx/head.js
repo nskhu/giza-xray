@@ -37,6 +37,7 @@ const sections = [
   [19.86, 9.3, 13.72, 2.35],
   [19.92, 10.1, 13, 1.65],
 ];
+export const [crownElevation, crownRear, crownFront] = sections.at(-1);
 export function profile(y) {
   const i = sections.findIndex((row) => row[0] >= y);
   if (i <= 0) return sections[i === 0 ? 0 : sections.length - 1];

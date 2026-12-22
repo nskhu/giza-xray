@@ -68,7 +68,7 @@ const details = {
   },
   antechamber: {
     layer: 'chambers',
-    note: 'Between the Grand Gallery and the King’s Chamber, vertical grooves in the walls could guide heavy blocking slabs down across the passage.',
+    note: 'The granite leaf rests in short recesses above the passage. Farther south, three pairs of vertical grooves could guide blocking slabs down across the passage to the King’s Chamber.',
     confidence: 'Surveyed grooves, reconstructed mechanism',
     source: petrie(39),
   },

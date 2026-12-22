@@ -3,9 +3,19 @@ import { Vector3 } from 'three';
 import { getPyramid, PYRAMIDS } from '../src/pyramids/index.js';
 import { createExplorer, presets, sectionPlane } from '../src/pyramids/sphinx/explore.js';
 import { layerVisibility, loadSettings } from '../src/settings.js';
+import { reefHeight } from '../src/pyramids/sphinx/geology.js';
 const sphinx = getPyramid('sphinx');
 
 describe('Sphinx survey and exploration', () => {
+  it('keeps the reef within the measured elevations at the rump and paws', () => {
+    expect(reefHeight(-35, 0)).toBeCloseTo(3.7);
+    for (const x of [15.6, 20, 26, 36.4]) {
+      for (const z of [-7.1, 0, 7.1]) {
+        expect(reefHeight(x, z)).toBeGreaterThanOrEqual(0.65);
+        expect(reefHeight(x, z)).toBeLessThanOrEqual(1.09);
+      }
+    }
+  });
   it('follows Khufu with the anomaly opt-in', () => {
     expect(PYRAMIDS.slice(0, 2).map((p) => p.id)).toEqual(['khufu', 'sphinx']);
     const saved = loadSettings();
@@ -25,6 +35,10 @@ describe('Sphinx survey and exploration', () => {
     const [west, east] = extents('shell', 0);
     expect(east - west).toBeCloseTo(72.55);
     expect(extents('head', 1)[1]).toBeCloseTo(20.22);
+    const crown = model.pois.find((p) => p.id === 'crown-opening').pos;
+    expect(crown.y).toBeCloseTo(19.92);
+    expect(crown.x - 0.85).toBeGreaterThan(10.1);
+    expect(crown.x + 0.85).toBeLessThan(13);
     expect(extents('head', 2)[1] - extents('head', 2)[0]).toBeCloseTo(10.3);
     expect(extents('passages', 1)[0]).toBeCloseTo(-5.02);
     expect(extents('water', 1)).toEqual([-4.75, -4.75]);
