@@ -113,9 +113,14 @@ function main() {
   const distanceEl = document.getElementById('distance');
   // What the last frame was drawn for: while none of it changes, an idle page does no work and no DOM writes.
   let drawn = { session: null, distance: NaN, weight: NaN, glow: NaN };
+  let aspect = stage.camera.aspect;
   stage.start(
     (now) => {
       try {
+        if (aspect !== stage.camera.aspect) {
+          aspect = stage.camera.aspect;
+          session?.resize();
+        }
         flight.update(now);
         const distance = stage.distance;
         const { weight, glow } = settings;

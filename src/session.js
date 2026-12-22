@@ -54,9 +54,10 @@ export function mountPyramid(env, pyramid, { place = '' } = {}) {
   }
   stage.registerLineMaterials(model.materials);
 
+  const overviewDistance = () => pyramid.home.distance * Math.max(1, 1.28 / stage.camera.aspect);
   const home = {
     target: new Vector3(...pyramid.home.target),
-    distance: pyramid.home.distance * Math.max(1, 1.28 / stage.camera.aspect),
+    distance: overviewDistance(),
     direction: new Vector3(...pyramid.home.direction).normalize(),
   };
   const places = new Map(model.pois.map((p) => [p.id, p]));
@@ -181,6 +182,16 @@ export function mountPyramid(env, pyramid, { place = '' } = {}) {
   return {
     pyramid,
     goto,
+    resize() {
+      // Reframe an untouched overview, preserving manual zoom, orbit and inspection views.
+      const atHome = !currentPlace && !flight.active && Math.abs(stage.distance - home.distance) < 0.001;
+      home.distance = overviewDistance();
+      stage.controls.maxDistance = home.distance * CAMERA.zoomOut;
+      if (atHome) {
+        const offset = stage.camera.position.sub(stage.controls.target);
+        offset.setLength(home.distance).add(stage.controls.target);
+      }
+    },
     /** Follow the URL hash when it changes (an edit in the address bar or a pasted link). */
     followHash(id) {
       if (id !== (currentPlace ?? '') && (places.has(id) || id === '')) goto(id || null);
