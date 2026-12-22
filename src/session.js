@@ -42,6 +42,11 @@ export function mountPyramid(env, pyramid, { place = '' } = {}) {
   const model = pyramid.build();
   const visible = layerVisibility(settings, pyramid);
   const explorer = pyramid.createExplorer?.(model, stage);
+  const phases = pyramid.phaseIds ?? [];
+  const requested = new URLSearchParams(location.search).get('phase');
+  const defaultPhase = pyramid.layers.find((layer) => phases.includes(layer.id) && layer.defaultOn !== false);
+  let phase = phases.includes(requested) ? requested : defaultPhase?.id;
+  for (const id of phases) visible[id] = id === phase;
 
   for (const layer of model.layers) {
     layer.group.visible = visible[layer.id] !== false;
@@ -51,7 +56,7 @@ export function mountPyramid(env, pyramid, { place = '' } = {}) {
 
   const home = {
     target: new Vector3(...pyramid.home.target),
-    distance: pyramid.home.distance * (explorer ? Math.max(1, 1.28 / stage.camera.aspect) : 1),
+    distance: pyramid.home.distance * Math.max(1, 1.28 / stage.camera.aspect),
     direction: new Vector3(...pyramid.home.direction).normalize(),
   };
   const places = new Map(model.pois.map((p) => [p.id, p]));
@@ -68,23 +73,49 @@ export function mountPyramid(env, pyramid, { place = '' } = {}) {
   stage.controls.maxDistance = home.distance * CAMERA.zoomOut;
   stage.invalidate();
 
+  function updateRoute() {
+    history.replaceState(
+      null,
+      '',
+      routeUrl(location.pathname, location.search, pyramid.id, currentPlace ?? '', DEFAULT_PYRAMID.id, phase),
+    );
+  }
+
+  // Hiding an inspected feature dismisses its card without moving the camera.
+  function clearHiddenPlace(layerId) {
+    if (places.get(currentPlace)?.layer !== layerId) return false;
+    currentPlace = null;
+    panel.setCurrent(null);
+    flight.cancel();
+    if (currentLod) explorer?.applyLod(currentLod, settings.weight);
+    return true;
+  }
+
+  function selectPhase(id) {
+    if (!phases.includes(id) || id === phase) return;
+    const previous = phase;
+    phase = id;
+    for (const layer of model.layers) {
+      if (phases.includes(layer.id)) layer.group.visible = visible[layer.id] = layer.id === phase;
+    }
+    clearHiddenPlace(previous);
+    updateRoute();
+    stage.invalidate();
+  }
+
   function goto(id, { instant = false } = {}) {
     const target = id ? places.get(id) : null;
     if (id && !target) return;
     currentPlace = id;
     if (target) {
       panel.reveal(target);
-      const scale = explorer ? Math.max(1, 0.95 / stage.camera.aspect) : 1;
+      const scale = Math.max(1, 0.95 / stage.camera.aspect);
       flight.to(target.pos, target.dist * scale, target.direction, { instant });
     } else flight.to(home.target, home.distance, home.direction, { instant });
     if (currentLod) explorer?.applyLod(currentLod, settings.weight, target);
     stage.invalidate();
     panel.setCurrent(id);
-    history.replaceState(
-      null,
-      '',
-      routeUrl(location.pathname, location.search, pyramid.id, id ?? '', DEFAULT_PYRAMID.id),
-    );
+    updateRoute();
   }
 
   const labels = createLabels(
@@ -105,15 +136,17 @@ export function mountPyramid(env, pyramid, { place = '' } = {}) {
   const panel = createPanel(panelRoot, {
     pyramid,
     pyramids: PYRAMIDS,
-    layers: pyramid.layers,
+    layers: pyramid.layers.filter((layer) => !phases.includes(layer.id)),
     pois: model.pois,
     settings: { ...settings, autoRotate, layers: visible },
     explorer,
     on: {
       pyramid: onSwitch,
+      phase: selectPhase,
       layer(id, on) {
         visible[id] = on;
         model.layers.find((l) => l.id === id).group.visible = on;
+        if (!on && clearHiddenPlace(id)) updateRoute();
         persist();
       },
       goto,
@@ -142,8 +175,7 @@ export function mountPyramid(env, pyramid, { place = '' } = {}) {
   else {
     panel.setCurrent(null);
     // A place that belongs to another pyramid: drop it from the address instead of leaving a dead link.
-    if (place)
-      history.replaceState(null, '', routeUrl(location.pathname, location.search, pyramid.id, '', DEFAULT_PYRAMID.id));
+    if (place || requested) updateRoute();
   }
 
   return {

@@ -39,6 +39,8 @@ export function createLabels(container, pois, onSelect, isLayerVisible = () => t
       // Give the landmark nearest the orbit target priority when projected labels overlap.
       const placed = [];
       const range = camera.position.distanceTo(focus);
+      // Match the extra viewing distance used for portrait fly-to views.
+      const portraitScale = Math.max(1, 0.95 * height / width);
       for (const item of items) item.distance = focus.distanceTo(item.poi.pos);
       items.sort((a, b) => a.distance - b.distance);
       for (const item of items) {
@@ -49,18 +51,19 @@ export function createLabels(container, pois, onSelect, isLayerVisible = () => t
           continue;
         }
         ndc.copy(poi.pos).project(camera);
-        const onScreen = ndc.z < 1 && Math.abs(ndc.x) < 1.1 && Math.abs(ndc.y) < 1.1;
+        const onScreen = ndc.z >= -1 && ndc.z < 1 && Math.abs(ndc.x) <= 1 && Math.abs(ndc.y) <= 1;
         if (!onScreen) {
           el.style.opacity = '0';
           el.style.pointerEvents = 'none';
           continue;
         }
-        const d = camera.position.distanceTo(poi.pos);
+        const d = camera.position.distanceTo(poi.pos) / portraitScale;
         const fadeOut = poi.major ? 1 : 1 - smoothstep(item.far * 0.8, item.far, d);
         const depth = 1 - smoothstep(range * 0.65, range * 1.05, item.distance);
         let opacity = fadeOut * depth;
-        const x = (ndc.x * 0.5 + 0.5) * width;
-        const y = (-ndc.y * 0.5 + 0.5) * height - (poi.labelLift ?? 0);
+        const margin = Math.min(width / 2, item.halfWidth + 5);
+        const x = Math.max(margin, Math.min(width - margin, (ndc.x * 0.5 + 0.5) * width));
+        const y = Math.max(34, (-ndc.y * 0.5 + 0.5) * height - (poi.labelLift ?? 0));
         if (opacity > 0.05) {
           const overlaps = placed.some(
             (other) => Math.abs(other.y - y) < 24 && Math.abs(other.x - x) < other.halfWidth + item.halfWidth,

@@ -8,7 +8,7 @@ import { createExplorerPanel, inspect } from './explorer.js';
  *
  * @param {HTMLElement} root
  * @param {{
- *   pyramid: { id: string, name: string, subtitle: string },
+ *   pyramid: import('../pyramids/types.js').PyramidModule,
  *   pyramids: { id: string, name: string }[],
  *   layers: { id: string, name: string, color: string }[],
  *   pois: import('../pyramids/types.js').PyramidModel['pois'],
@@ -16,6 +16,7 @@ import { createExplorerPanel, inspect } from './explorer.js';
  *   explorer?: ReturnType<NonNullable<import('../pyramids/types.js').PyramidModule['createExplorer']>>,
  *   on: {
  *     pyramid: (id: string) => void,
+ *     phase: (id: string) => void,
  *     layer: (id: string, visible: boolean) => void,
  *     goto: (id: string | null) => void,
  *     glow: (value: number) => void,
@@ -73,6 +74,20 @@ export function createPanel(root, { pyramid, pyramids, layers, pois, settings, o
     pyramids.map((q) => h('option', { value: q.id, selected: q.id === pyramid.id }, q.name)),
   );
 
+  const phases = pyramid.phaseIds ?? [];
+  const phasePicker =
+    phases.length &&
+    h(
+      'select',
+      {
+        class: 'picker',
+        'aria-label': 'Historical state',
+        onchange: (event) => on.phase(event.target.value),
+      },
+      phases.map((id) =>
+        h('option', { value: id, selected: settings.layers[id] }, pyramid.layers.find((layer) => layer.id === id).name),
+      ),
+    );
   const inputs = Array.from(layerList.querySelectorAll('input'));
   function setLayer(index, checked) {
     if (inputs[index].checked === checked) return;
@@ -141,6 +156,7 @@ export function createPanel(root, { pyramid, pyramids, layers, pois, settings, o
       'div',
       { id: 'panel-body', class: 'body' },
       pyramids.length > 1 && section('Monument', picker),
+      phasePicker ? section('Historical state', phasePicker) : null,
       explorer?.controls,
       section('Layers', layerList),
       section('Go to', placeList),
@@ -159,8 +175,11 @@ export function createPanel(root, { pyramid, pyramids, layers, pois, settings, o
   return {
     reveal(poi) {
       const index = layers.findIndex((l) => l.id === poi.layer);
-      const layerChanged = !inputs[index].checked;
-      setLayer(index, true);
+      const layerChanged = !settings.layers[poi.layer];
+      if (phases.includes(poi.layer)) {
+        phasePicker.value = poi.layer;
+        on.phase(poi.layer);
+      } else setLayer(index, true);
       explorer?.reveal(poi, layerChanged);
       if (matchMedia('(max-width: 640px)').matches) {
         root.classList.add('collapsed');

@@ -72,6 +72,12 @@ function main() {
     session = mountPyramid(env, pyramid, { place });
   }
 
+  function failSession(error) {
+    session?.dispose();
+    session = null;
+    showFailure(error);
+  }
+
   function switchTo(id) {
     const pyramid = getPyramid(id);
     if (pyramid === session.pyramid) return;
@@ -79,7 +85,7 @@ function main() {
     try {
       show(pyramid, '');
     } catch (error) {
-      showFailure(error);
+      failSession(error);
       return;
     }
     document.getElementById('pyramid-select')?.focus(); // the old select is gone; keep the keyboard where it was
@@ -122,7 +128,7 @@ function main() {
         distanceEl.textContent = distance < 10 ? distance.toFixed(1) : String(Math.round(distance));
         stage.invalidate(); // the camera moves after this runs, so the new detail level must be drawn
       } catch (error) {
-        showFailure(error);
+        failSession(error);
       }
     },
     // Runs after the camera has moved this frame so labels never lag the scene.

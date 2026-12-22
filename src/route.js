@@ -19,8 +19,10 @@ export function parseRoute(search, hash, ids, fallback) {
 }
 
 /** The URL for a pyramid and place. The default pyramid keeps clean links, so `#kings` still works. */
-export function routeUrl(pathname, search, pyramidId, placeId, fallback) {
+export function routeUrl(pathname, search, pyramidId, placeId, fallback, phase) {
   const params = new URLSearchParams(search);
+  if (phase) params.set('phase', phase);
+  else params.delete('phase');
   if (pyramidId === fallback) params.delete(PYRAMID_PARAM);
   else params.set(PYRAMID_PARAM, pyramidId);
   const query = params.toString();

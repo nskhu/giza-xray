@@ -16,6 +16,7 @@
  *   name: string,
  *   subtitle: string,
  *   layers: readonly LayerDef[],
+ *   phaseIds?: readonly string[],
  *   home: { target: readonly number[], distance: number, direction: readonly number[] },
  *   build: () => PyramidModel,
  *   detailScale?: number,

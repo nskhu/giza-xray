@@ -107,12 +107,15 @@ export function createStage(container) {
   }
 
   function dispose() {
+    if (disposed) return;
     disposed = true;
     cancelAnimationFrame(frameId);
     observer.disconnect();
+    renderer.domElement.removeEventListener('webglcontextrestored', invalidate);
+    controls.removeEventListener('change', invalidate);
     controls.dispose();
+    for (const pass of composer.passes) pass.dispose();
     composer.dispose();
-    target.dispose();
     renderer.dispose();
     renderer.domElement.remove();
   }
